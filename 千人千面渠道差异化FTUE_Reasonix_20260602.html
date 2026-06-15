@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千人千面：渠道差异化 FTUE — IVYMOBILE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f8faf7;
+  --paper: #ffffff;
+  --ink: #292524;
+  --muted: #78716c;
+  --muted-soft: #a8a29e;
+  --line: #e8f5e9;
+  --line-strong: #c8e6c9;
+  --ivy-50: #f6faf3;
+  --ivy-100: #e8f5e9;
+  --ivy-200: #c8e6c9;
+  --ivy-300: #a5d6a7;
+  --ivy-400: #81c784;
+  --ivy-500: #7cb342;
+  --ivy-600: #689f38;
+  --ivy-700: #558b2f;
+  --ivy-800: #33691e;
+  --warm-50: #fafaf9;
+  --warm-100: #f5f5f4;
+  --warm-200: #e7e5e4;
+  --warm-300: #d6d3d1;
+  --warm-500: #78716c;
+  --warm-700: #44403c;
+  --warm-800: #292524;
+  --sky: #4fc3f7;
+  --sky-soft: #e1f5fe;
+  --amber: #a76516;
+  --amber-soft: #fff3df;
+  --coral: #a7443e;
+  --coral-soft: #fae9e7;
+  --violet: #635099;
+  --violet-soft: #f0ecfa;
+  --shadow: 0 16px 36px rgba(36, 48, 42, 0.08);
+  --shadow-soft: 0 8px 22px rgba(36, 48, 42, 0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(248,250,247,0.98) 34%, #f8faf7 100%),
+    repeating-linear-gradient(90deg, rgba(124,179,66,0.045) 0, rgba(124,179,66,0.045) 1px, transparent 1px, transparent 72px);
+  color: var(--ink);
+  font-family: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(124,179,66,0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%);
+}
+body > * { position: relative; z-index: 1; }
+a { color: var(--ivy-700); text-underline-offset: 3px; }
+a:hover { color: var(--ivy-500); }
+code, pre, .formula {
+  font-family: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+}
+code {
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  border: 1px solid var(--ivy-100);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ivy-200); border-radius: 999px; }
+*:focus-visible { outline: 2px solid var(--ivy-500); outline-offset: 2px; border-radius: 4px; }
+
+nav, .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.topbar { padding: 0; display: block; }
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+nav .logo, .brand {
+  color: var(--ivy-700);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+nav .logo { font-family: 'Geist Mono', monospace; font-size: 0.82rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ivy-100);
+  color: var(--ivy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ivy-200);
+}
+.nav-links, nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+nav a, .nav-links a, .topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+nav a:hover, .nav-links a:hover, .topbar a:hover { color: var(--ivy-600); }
+
+header.hero, .hero {
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.78) 70%, rgba(248,250,247,0) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+#hero {
+  min-height: min(760px, 76dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 78px;
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.72) 70%, rgba(248,250,247,0) 100%);
+}
+section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 0;
+}
+main { min-width: 0; }
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+}
+.shell section { width: 100%; padding: 30px; margin-bottom: 26px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+.toc {
+  position: sticky;
+  top: 86px;
+  height: max-content;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.toc-title, .hero-panel-title {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.toc a { display: block; padding: 7px 0; color: var(--muted); text-decoration: none; font-size: 0.88rem; border-bottom: 1px solid #edf1eb; }
+.toc a:last-child { border-bottom: 0; }
+
+.section-label, .section-kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivy-700);
+  background: var(--ivy-50);
+  border: 1px solid var(--ivy-100);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ivy-400);
+  opacity: 0.8;
+}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.16; }
+h1 { font-size: clamp(2.7rem, 6vw, 5.3rem); font-weight: 800; letter-spacing: -0.04em; margin: 18px 0; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 16px; }
+h3 { margin: 0 0 10px; font-weight: 700; }
+h4 { margin: 0 0 8px; font-weight: 700; }
+.accent, .accent-c, h1 .line:last-child, .hl, .hl-cyan, .success { color: var(--ivy-700) !important; }
+.accent-m, .hl-magenta, .violet { color: var(--violet) !important; }
+.accent-g { color: var(--ivy-600) !important; }
+.accent-a, .warn { color: var(--amber) !important; }
+.danger { color: var(--coral) !important; }
+.section-desc, .hero p, .hero-lead, .hero-sub, .muted, p { color: var(--muted); }
+.section-desc { font-size: 1.05rem; max-width: 720px; line-height: 1.75; margin-bottom: 36px; }
+
+.hero-badge, #hero .hero-badge, .pill, .tag, .tag-row span, .time-badge, .phase, .badge, .metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid var(--ivy-200);
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge.cyan, .badge.green, .tag, .tag-sky { background: var(--ivy-50); color: var(--ivy-700); border-color: var(--ivy-200); }
+.badge.magenta, .phase.violet, .tag-violet { background: var(--violet-soft); color: var(--violet); border-color: #d8d0ef; }
+.badge.amber, .tag-amber, .phase.amber { background: var(--amber-soft); color: var(--amber); border-color: #f2d8af; }
+.badge.coral, .phase.coral { background: var(--coral-soft); color: var(--coral); border-color: #efc6c2; }
+.badge.blue, .phase.blue { background: var(--sky-soft); color: #286b8f; border-color: #c6e5f2; }
+
+.grid-2, .grid-3, .grid-4, .metric-grid, .hero-stats, .stat-row, .summary-grid, .audit-grid, .method-grid, .metrics-grid, .team-grid, .ref-grid, .source-grid, .signal-grid, .principle-grid, .vs-grid, .comp-grid, .hero-grid {
+  display: grid;
+  gap: 20px;
+}
+.grid-2, .compare-grid, .vs-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3, .metric-grid, .method-grid, .signal-grid, .comp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4, .hero-stats, .stat-row, .metrics-grid, .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .quote-box, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item, .flow-node {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 24px; }
+.glass-card:hover, .metric-tile:hover, .source-item:hover, .deep-link-card:hover, .comp-card:hover, .team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ivy-200) !important;
+  box-shadow: 0 14px 34px rgba(85,139,47,0.12);
+}
+.accent-cyan, .accent-green, .natural, .social { border-left: 3px solid var(--ivy-500) !important; }
+.accent-magenta, .video, .reward { border-left: 3px solid var(--violet) !important; }
+.accent-amber, .feed { border-left: 3px solid var(--amber) !important; }
+.accent-coral, .ads, .preinstall { border-left: 3px solid var(--coral) !important; }
+
+.card-icon, .channel-icon, .comp-icon, .signal-num, .pnum, .audit-index, .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  background: var(--ivy-50) !important;
+  color: var(--ivy-700) !important;
+  border: 1px solid var(--ivy-100);
+}
+.card-icon.magenta, .channel-icon.magenta, .comp-icon.magenta { background: var(--violet-soft) !important; color: var(--violet) !important; border-color: #d8d0ef; }
+.card-icon.amber, .channel-icon.amber, .comp-icon.amber { background: var(--amber-soft) !important; color: var(--amber) !important; border-color: #f2d8af; }
+.card-icon.coral, .channel-icon.coral, .comp-icon.coral { background: var(--coral-soft) !important; color: var(--coral) !important; border-color: #efc6c2; }
+.card-icon.cyan, .card-icon.green, .channel-icon.cyan, .channel-icon.green { background: var(--ivy-50) !important; color: var(--ivy-700) !important; }
+
+.metric-value, .stat-num, .hero-stat .stat-num, .val, .num, .value {
+  color: var(--ivy-700) !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.metric-value, .stat-num { font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.05; }
+.metric-label, .stat-label, .lbl, .signal span, .src-desc, .comp-subtitle, .channel-subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.glow-cyan, .glow-green { color: var(--ivy-700) !important; text-shadow: none !important; }
+.glow-magenta { color: var(--violet) !important; text-shadow: none !important; }
+.glow-coral { color: var(--coral) !important; text-shadow: none !important; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead, th { background: var(--ivy-50) !important; }
+th {
+  text-align: left;
+  padding: 14px 16px;
+  color: var(--ivy-700) !important;
+  border-bottom: 1px solid var(--ivy-100) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1eb !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0 !important; }
+tbody tr:hover td { background: var(--warm-50) !important; }
+
+.flow-row, .flow, .priority-stack, .pill-row, .metric-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1 1 180px;
+  min-width: 180px;
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+.step-num, .fn-label, .formula-label, .insight-label {
+  color: var(--ivy-700) !important;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.step-title, .fn-title, .channel-title, .comp-title { color: var(--ink); font-weight: 800; }
+.step-note { color: var(--muted) !important; font-size: 0.82rem; }
+.flow-arrow { color: var(--ivy-300); align-self: center; font-weight: 800; }
+
+.quote-box {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ivy-500) !important;
+  background: var(--ivy-50) !important;
+  color: var(--warm-700) !important;
+  box-shadow: none;
+  line-height: 1.75;
+}
+.chart-box canvas { max-width: 100%; }
+.chart-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deep-link-card, .back-link {
+  display: block;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 18px 20px;
+  color: var(--ink) !important;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.deep-link-inner { display: flex; align-items: center; gap: 16px; }
+.deep-link-title { display: block; color: var(--ivy-700) !important; font-weight: 800; margin-bottom: 4px; }
+.deep-link-sub { color: var(--muted); font-size: 0.86rem; }
+.deep-link-arrow { margin-left: auto; color: var(--ivy-500); }
+.compare-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { min-width: 58px; color: var(--muted); font-size: 0.78rem; }
+.bar-track { flex: 1; height: 8px; background: var(--ivy-100) !important; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--ivy-500) !important; }
+.bar-fill.us, .dot.us { background: var(--ivy-500) !important; }
+.bar-fill.br, .dot.br { background: var(--amber) !important; }
+.bar-pct { min-width: 44px; color: var(--warm-700); font-size: 0.78rem; font-weight: 700; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.timeline, .checklist { display: grid; gap: 14px; }
+.timeline-item, .framework-item, .method, .signal, .rec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.accordion-header { cursor: pointer; font-weight: 800; color: var(--ink); }
+.accordion-body { color: var(--muted); margin-top: 10px; }
+.formula-box, .formula { background: var(--ivy-50) !important; color: var(--warm-700) !important; border-color: var(--ivy-100) !important; }
+.shimmer-text { color: var(--ivy-700) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ivy-500); display: inline-block; }
+.scroll-hint { color: var(--muted-soft); font-size: 0.78rem; margin-top: 18px; }
+.animate-in, .reveal { opacity: 1 !important; transform: none !important; }
+footer, .footer {
+  margin-top: 40px;
+  padding: 36px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+}
+footer p, .footer p, .footnote, .footer-note { color: var(--muted) !important; }
+
+body.ivy-redirect {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 24px;
+}
+body.ivy-redirect p {
+  max-width: 520px;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+body.ivy-redirect a { font-weight: 800; color: var(--ivy-700); }
+
+@media (max-width: 980px) {
+  .shell, .hero-inner { grid-template-columns: 1fr; }
+  .toc { position: relative; top: 0; }
+  .grid-3, .grid-4, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .comp-grid, .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  nav, .topbar-inner { padding: 0 16px; min-height: 58px; }
+  nav .nav-links, .nav-links { display: none; }
+  section { width: min(100% - 32px, 1180px); padding: 48px 0; }
+  #hero { min-height: auto; padding-top: 54px; padding-bottom: 42px; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+  h2 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  .grid-2, .grid-3, .grid-4, .compare-grid, .chart-row, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid, .method-grid, .signal-grid, .comp-grid, .hero-grid { grid-template-columns: 1fr; }
+  .glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 18px; }
+  .deep-link-inner { align-items: flex-start; }
+}
+
+.site-footer {
+  margin-top: 44px !important;
+  padding: 32px 24px !important;
+  border-top: 1px solid var(--line, #e8f5e9) !important;
+  background: rgba(255,255,255,0.76) !important;
+  color: var(--muted, #78716c) !important;
+  text-align: center !important;
+}
+.site-footer p { margin: 0; color: var(--muted, #78716c) !important; }
+.site-footer p + p { margin-top: 8px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.footer-links a {
+  color: var(--ivy-700, #558b2f) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.footer-links a:hover { color: var(--ivy-500, #7cb342) !important; }
+.footer-brand { font-size: 0.78rem; letter-spacing: 0.04em; }
+.hosea-contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivy-700, #558b2f);
+  font-weight: 800;
+  cursor: help;
+  outline: none;
+}
+.contact-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px);
+  min-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--ivy-200, #c8e6c9);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(36,48,42,0.14);
+  color: var(--warm-700, #44403c);
+  font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 100;
+}
+.contact-popover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+.hosea-contact:hover .contact-popover,
+.hosea-contact:focus .contact-popover,
+.hosea-contact:focus-visible .contact-popover,
+.footer-brand:hover .contact-popover,
+.footer-brand:focus-within .contact-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+body.ivy-redirect { align-content: center; }
+body.ivy-redirect .site-footer {
+  width: min(520px, calc(100vw - 48px));
+  margin: 18px auto 0 !important;
+  border: 1px solid var(--line, #e8f5e9) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 8px 22px rgba(36,48,42,0.05));
+}
+@media (max-width: 720px) {
+  .site-footer { padding: 26px 16px !important; }
+  .footer-links { gap: 8px; font-size: 0.8rem; }
+  .contact-popover { min-width: 230px; white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">IVYMOBILE &middot; Channel FTUE</span>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#channels">7 Channels</a></li>
+    <li><a href="#attribution">Attribution</a></li>
+    <li><a href="#types">5 Types</a></li>
+    <li><a href="#double-label">Double Label</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-badge">&loz; CHANNEL-DIFFERENTIATED FTUE</div>
+  <h1>千人千面：<br><span class="hl-magenta">渠道差异化</span> <span class="hl-cyan">FTUE</span></h1>
+  <p class="hero-lead">
+    不同渠道用户带着不同的"进门姿势"与"心理预期"。一套通用新手引导 = 用同一把钥匙开所有锁。
+    系统必须在用户进入的第一秒通过 MMP 完成归因识别，自动分流到匹配其预期的 FTUE 分支 ——
+    这就是"千人千面"的本质：<strong>预期的精准匹配</strong>。
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="stat-num" style="color:var(--violet);">7</div><div class="stat-label">渠道分支</div></div>
+    <div class="hero-stat"><div class="stat-num">3-5x</div><div class="stat-label">差异化留存提升</div></div>
+    <div class="hero-stat"><div class="stat-num">&lt;1s</div><div class="stat-label">识别判定窗口</div></div>
+    <div class="hero-stat"><div class="stat-num">3-5s</div><div class="stat-label">MMP 硬超时</div></div>
+  </div>
+</section>
+
+<a href="休闲手游留存提升全案策略_Reasonix_20260602.html" class="back-link" style="display:block;max-width:1280px;margin:0 auto;padding:0 32px;">&larr; 返回全案策略主报告</a>
+
+<!-- ═══ 1. OVERVIEW ═══ -->
+<section id="overview">
+  <span class="section-label">01 &nbsp; Core Concept</span>
+  <h2>为什么必须做<span class="accent-m">渠道差异化</span>？</h2>
+  <p class="section-desc">
+    休闲手游用户来自截然不同的流量入口，其心智模型、耐心值、消费意愿差异巨大。将同一套 FTUE 强加给所有用户，
+    相当于让一个来"拿奖励"的用户先去欣赏剧情动画 —— 结果就是 D1 流失 60-80%。
+  </p>
+
+  <div class="grid-3">
+    <div class="glass-card accent-cyan animate-in stagger-1">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>素材驱动型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">短视频 / AppLovin 买量 → "我要玩广告里那个关卡"<br>FTUE 关键词：<span class="badge cyan">场景还原</span> <span class="badge cyan">关卡前置</span></p>
+    </div>
+    <div class="glass-card accent-magenta animate-in stagger-2">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>意向驱动型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">自然搜索 / 商店榜单 → "我要玩这个类型的游戏"<br>FTUE 关键词：<span class="badge magenta">品质展示</span> <span class="badge magenta">快速爽感</span></p>
+    </div>
+    <div class="glass-card accent-green animate-in stagger-3">
+      <div class="card-icon green">&#9670;</div>
+      <h3>任务驱动型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">网赚 / 积分墙 → "别浪费我时间，拿奖励"<br>FTUE 关键词：<span class="badge green">进度透明</span> <span class="badge green">路径极简</span></p>
+    </div>
+    <div class="glass-card accent-amber animate-in stagger-1">
+      <div class="card-icon amber">&#9670;</div>
+      <h3>碎片低意向型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">信息流广告 / 预装 → "你是谁？我就看一眼"<br>FTUE 关键词：<span class="badge amber">极速降噪</span> <span class="badge amber">10秒反馈</span></p>
+    </div>
+    <div class="glass-card accent-coral animate-in stagger-2">
+      <div class="card-icon coral">&#9670;</div>
+      <h3>社交驱动型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">好友分享 / 小程序引流 → "我来看朋友的"<br>FTUE 关键词：<span class="badge coral">场景衔接</span> <span class="badge coral">跳过引导</span></p>
+    </div>
+    <div class="glass-card accent-cyan animate-in stagger-3">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>多渠道助攻型</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">预装+广告唤醒 / 多触点转化 → 心智更成熟<br>FTUE 关键词：<span class="badge cyan">诱因识别</span> <span class="badge magenta">双重标签</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2. CHANNEL TAG SYSTEM ═══ -->
+<section id="tech">
+  <span class="section-label">02 &nbsp; Technical Foundation</span>
+  <h2>第一秒判定：<span class="accent">Channel Tag 系统</span></h2>
+  <p class="section-desc">
+    用户安装后首次打开游戏，必须在 Loading 阶段同步完成归因识别。拿到 Tag 后写入本地和后端，作为所有 FTUE 分支的唯一判定标准。
+  </p>
+
+  <h4>6 种渠道识别技术方案对比</h4>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>技术方案</th><th>适用场景</th><th>识别速度</th><th>准确率</th><th>跨平台</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MMP SDK</strong> (AppsFlyer/Adjust)</td><td>买量广告、短视频、信息流</td><td><span class="badge amber">3-5秒</span></td><td>95%+</td><td>iOS + Android</td></tr>
+        <tr><td><strong>Deferred Deep Link</strong></td><td>好友分享、小程序引流、短视频</td><td><span class="badge green">即时</span></td><td>99%</td><td>iOS + Android</td></tr>
+        <tr><td><strong>Google Install Referrer</strong></td><td>Android 商店、网赚渠道</td><td><span class="badge green">即时</span></td><td>100%</td><td>Android Only</td></tr>
+        <tr><td><strong>渠道包 Channel ID</strong></td><td>手机预装、第三方分发</td><td><span class="badge green">即时(离线)</span></td><td>100%</td><td>Android Only</td></tr>
+        <tr><td><strong>概率匹配 / 指纹归因</strong></td><td>iOS 无 IDFA、信息流网页引流</td><td><span class="badge amber">1-3秒</span></td><td>80-90%</td><td>iOS + Android</td></tr>
+        <tr><td><strong>SKAdNetwork</strong> (iOS)</td><td>iOS 广告归因</td><td><span class="badge coral">24-48h</span></td><td>中</td><td>iOS Only</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="glass-card accent-cyan animate-in" style="margin-top:16px;">
+    <h3>核心架构决策：3-5s 硬超时 + 降级策略</h3>
+    <div class="grid-2" style="margin-top:16px;">
+      <div>
+        <p style="font-weight:600;margin-bottom:6px;">&loz; 同步初始化，设置硬超时</p>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          在 Loading 界面同步初始化 MMP SDK。设置 3-5s 超时阈值。<br>
+          成功 → 拿到 Channel Tag → 差异化引导<br>
+          超时/失败 → 自动降级"通用稳健版" → 不阻塞用户路径
+        </p>
+      </div>
+      <div>
+        <p style="font-weight:600;margin-bottom:6px;">&loz; 异步埋点 + 同步判定分离</p>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          全局 Manager 统一处理回调，提供 isChannelIdentified() 判定。<br>
+          一旦获取归因 → 立即本地持久化 (SharedPreferences/NSUserDefaults)<br>
+          即便本次 FTUE 未赶上，后续运营策略仍能精准识别
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <blockquote>
+    "宁可让 5% 的用户错失差异化体验（看通用版），也不要让 100% 的用户在 Loading 界面多等 10 秒。"
+    <cite>— FTUE 架构设计第一原则</cite>
+  </blockquote>
+</section>
+
+<!-- ═══ 3. 7 CHANNELS DEEP DIVE ═══ -->
+<section id="channels">
+  <span class="section-label">03 &nbsp; Channel Deep Dives</span>
+  <h2><span class="accent-m">7 大渠道</span>差异化 FTUE 详解</h2>
+  <p class="section-desc">
+    每个渠道对应一个独立的 FTUE 分支。以下从用户心智、教程设计、AHA 窗口、广告策略、技术实现五个维度展开。
+  </p>
+
+  <!-- Channel 1: Natural / Search -->
+  <div class="channel-detail natural animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--ivy-100);color:var(--ivy-600);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 1: 自然搜索 / 商店榜单</div>
+        <div class="channel-subtitle">高意向 · 品质敏感 · 主动寻找</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge cyan">Organic</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"我要玩这个类型的游戏。" 对游戏类型有预判，宽容度较高。他们是"慕名而来"的品质用户。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li>跳过冗长剧情，直接进入核心关卡</li>
+          <li>30 秒内体验到核心"爽感"（如连消特效）</li>
+          <li>精致的加载动画 + 微动效建立品牌感</li>
+          <li>展现高品质画面，不啰嗦</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--ivy-600);color:var(--ivy-600);">AHA: 30-120s</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告首秀: 极晚</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告频率: 低频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          设置"新用户广告保护期"：安装后 2h 内或前 5 关不弹插屏。<br>
+          Waterfall: 高价层 (Top Tier)，优先高底价 Bidding。<br>
+          变现哲学：<strong>温柔呵护 → 长线 LTV</strong>
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          MMP 归因: media_source == "Organic" → 进入"纯净探索模式"
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 2: Short Video -->
+  <div class="channel-detail video animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--violet-soft);color:var(--violet);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 2: 短视频渠道 (TikTok / 抖音)</div>
+        <div class="channel-subtitle">情绪驱动 · 素材敏感 · 注意力碎片化</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge magenta">Video UA</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"我也想玩成视频里那样！" 被达人试玩、魔性卡点、极具张力的失败挑战吸引。带着强烈的"模仿欲"和"不甘心"进入游戏。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>视听一致性</strong>：保持与引流视频一致的 BGM 和美术风格</li>
+          <li><strong>挑战还原</strong>：第一关直接呈现视频中的特定场景</li>
+          <li>达成 Aha! Moment 时触发视频同款音效</li>
+          <li>营造"百万人都在挑战"的社交氛围感</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--violet);color:var(--violet);">AHA: 15-30s</span>
+          <span class="metric-pill" style="border-color:var(--amber);color:var(--amber);">广告首秀: 中时</span>
+          <span class="metric-pill" style="border-color:var(--amber);color:var(--amber);">广告频率: 中频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          用户达成视频"爽点"后触发广告。<br>
+          Waterfall: 混合竞价，保持中高底价。<br>
+          "前 30 秒"留存数据决定该批次 ROI。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          Deferred Deep Link 透传素材 ID + MMP 归因确认 → 加载指定关卡场景
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 3: AppLovin / Ad Network -->
+  <div class="channel-detail ads animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--amber-soft);color:var(--amber);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 3: 买量广告 (AppLovin / Unity Ads)</div>
+        <div class="channel-subtitle">素材驱动 · 承诺兑现 · 高成本获客</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge amber">Paid UA</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"我要玩广告里的那个内容！" 被特定广告素材吸引的冲动下载。最怕"货不对板"——如果第一眼看到的和广告不一样，愤怒离场率极高。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>关卡前置</strong>：广告展示的特定玩法 = 用户第一关</li>
+          <li>先玩后注，移除所有非必要注册步骤</li>
+          <li>减少摩擦：越简越好，不要权限弹窗</li>
+          <li>场景还原 (Creative Match)：素材 ID → 关卡映射</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--amber);color:var(--amber);">AHA: 15-30s</span>
+          <span class="metric-pill" style="border-color:var(--amber);color:var(--amber);">广告首秀: 中时</span>
+          <span class="metric-pill" style="border-color:var(--amber);color:var(--amber);">广告频率: 中频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          插屏间隔不低于 60-90s。D0-D3 精准高压回收成本。<br>
+          Waterfall: 混合竞价，保持中高底价。<br>
+          留存极度依赖"兑现承诺"的速度。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          MMP 归因: media_source == "AppLovin" → 素材 ID 映射 → "素材对应模式"
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 4: Feed Ads -->
+  <div class="channel-detail feed animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--coral-soft);color:var(--coral);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 4: 信息流广告 (头条 / 朋友圈)</div>
+        <div class="channel-subtitle">被动触达 · 随时离开 · 极低耐心</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge coral">Feed UA</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"我就看一眼好不好玩。" 在浏览资讯/社交动态时被动点击。处于碎片时间，随时准备离开。对"打扰"容忍度极低。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>极简入场</strong>：砍掉一切剧情描述</li>
+          <li>只展示最核心的试玩按键，隐藏商店/公会</li>
+          <li>10 秒内必须送出第一份奖励（金币/皮肤体验）</li>
+          <li><strong>渐进式功能解锁</strong>：后续逐步开放复杂入口</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--coral);color:var(--coral);">AHA: 10-15s</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告首秀: 较晚</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告频率: 极低频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          先建立兴趣，10 分钟后再展示广告。<br>
+          Waterfall: 保量填充，中低价为主。<br>
+          避免因厌烦直接卸载。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          MMP 归因 + 概率匹配（iOS 无 IDFA 场景）→ "极简引导分支"
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 5: Rewarded channels -->
+  <div class="channel-detail reward animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--ivy-100);color:var(--ivy-500);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 5: 网赚 / 积分墙</div>
+        <div class="channel-subtitle">任务驱动 · 时间敏感 · 奖励第一</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge green">Rewarded</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"别浪费我时间，告诉我做什么能拿奖励。" 目标纯粹——拿钱/拿积分。最关心任务进度和时间效率。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>奖励进度常驻</strong>：界面顶端始终显示进度条</li>
+          <li>教学即引导：完成任务动作 = 学会玩法</li>
+          <li>领奖时情感化激励："太棒了，你已领到首笔金！"</li>
+          <li><strong>转化尝试</strong>：引导羊毛党发现游戏本身的乐趣</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">AHA: 即刻</span>
+          <span class="metric-pill" style="border-color:var(--coral);color:var(--coral);">广告首秀: 极早</span>
+          <span class="metric-pill" style="border-color:var(--coral);color:var(--coral);">广告频率: 极高频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          前 30 秒即可引导看激励视频拿首奖。不设广告上限。<br>
+          Waterfall: 低价层 (Backfill)，追求 100% 填充率。<br>
+          留存与奖励挂钩，eCPM × 展示数 = 总量优势。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          Install Referrer / 渠道包 ID → "奖励任务模式"，UI 第一优先级改为赚钱进度
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 6: Social / Mini-program -->
+  <div class="channel-detail social animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--ivy-100);color:var(--ivy-600);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 6: 好友分享 / 小程序引流</div>
+        <div class="channel-subtitle">社交背书 · 环境衔接 · 高转化价值</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge cyan">Social</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"我来看朋友的。" 带有明显的社交背书，或已在小程序中过轻量体验。信任度高于其他渠道。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>Deep Link 场景还原</strong>：自动加入分享者的房间/公会</li>
+          <li>直接跳过所有通用新手引导流程</li>
+          <li>小程序 → APP：强调更精美画质 + 同步奖励</li>
+          <li>第一 Session 建议无广告</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--ivy-600);color:var(--ivy-600);">AHA: 30-60s</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告首秀: 极晚</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告频率: 低频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          社交体验优先，避免伤害裂变链路。<br>
+          Waterfall: 高价值层，此类用户转化价值极高。<br>
+          第一 Session 建议 0 广告。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          Deferred Deep Link 透传 room_id / inviter_id → 直接落地到社交场景
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel 7: Preinstall / DT -->
+  <div class="channel-detail preinstall animate-in">
+    <div class="channel-header">
+      <div class="channel-icon" style="background:var(--violet-soft);color:var(--violet);">&#9670;</div>
+      <div>
+        <div class="channel-title">Channel 7: 预装量 / DT (Device Tied)</div>
+        <div class="channel-subtitle">白纸用户 · 零预期 · 低成本大基数</div>
+      </div>
+      <div style="margin-left:auto;"><span class="badge magenta">Preinstall</span></div>
+    </div>
+    <div class="channel-body">
+      <div class="channel-col">
+        <h5>用户心智模型</h5>
+        <p>"你是谁？桌面上什么时候多了这个图标？" 未主动下载，甚至可能忘记了它的存在。耐心极低，注意力极度碎片化。但它是游戏评分的"重灾区"——最容易被广告轰炸打一星。</p>
+        <h5 style="margin-top:14px;">教程设计重点</h5>
+        <ul>
+          <li><strong>10 秒内触发第一次交互反馈</strong>（点击送金币）</li>
+          <li>严禁强推权限弹窗（定位、相册等）</li>
+          <li>初始空状态直接展示最吸引人的奖励/任务列表</li>
+          <li>极简路径：砍掉剧情，低压力试玩</li>
+        </ul>
+      </div>
+      <div class="channel-col">
+        <h5>AHA 窗口 &amp; 广告策略</h5>
+        <div class="metric-row">
+          <span class="metric-pill" style="border-color:var(--violet);color:var(--violet);">AHA: 10-15s</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告首秀: 极晚</span>
+          <span class="metric-pill" style="border-color:var(--ivy-500);color:var(--ivy-500);">广告频率: 极低频</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+          对预装用户一定要"温柔"——当成最珍贵的自然增量呵护。<br>
+          Waterfall: 保量填充，中低价为主。<br>
+          低成本 + 大规模 + 长周期 = 大浪淘金。
+        </p>
+        <h5 style="margin-top:14px;">技术实现</h5>
+        <p style="font-size:0.82rem;color:var(--muted);">
+          渠道包 Channel ID (离线识别) → "纯净探索模式"<br>
+          注意：AF 归因中预装优先级最高，会覆盖广告助攻归因
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 4. 5 USER TYPES COMPARISON ═══ -->
+<section id="types">
+  <span class="section-label">04 &nbsp; User Segmentation</span>
+  <h2>5 种来源用户<span class="accent-m">留存差异对比</span></h2>
+  <p class="section-desc">
+    基于归因数据和助攻路径，将用户细分为 5 种类型。不同类型的留存曲线、FTUE 重点、变现策略截然不同。
+  </p>
+
+  <div class="comp-grid">
+    <div class="comp-card t1 animate-in stagger-1">
+      <div class="comp-icon">&#9670;</div>
+      <div class="comp-title">纯 AppLovin 量</div>
+      <div class="comp-subtitle">无助攻 · 素材驱动</div>
+      <div class="comp-metric">
+        动机：冲动点击，玩特定玩法<br>
+        FTUE：场景还原、关卡前置<br>
+        留存：场景匹配则高留存<br>
+        变现：D0-D3 精准高压
+      </div>
+    </div>
+    <div class="comp-card t2 animate-in stagger-2">
+      <div class="comp-icon">&#9670;</div>
+      <div class="comp-title">纯 DT 量</div>
+      <div class="comp-subtitle">无助攻 · 白纸用户</div>
+      <div class="comp-metric">
+        动机：随手打开，随便看看<br>
+        FTUE：极速降噪、10秒反馈<br>
+        留存：依赖快速 Hook 转化<br>
+        变现：温柔呵护，长线留存
+      </div>
+    </div>
+    <div class="comp-card t3 animate-in stagger-3">
+      <div class="comp-icon">&#9670;</div>
+      <div class="comp-title">DT + AL 助攻</div>
+      <div class="comp-subtitle">被动存量 + 主动诱因</div>
+      <div class="comp-metric">
+        动机：被广告唤醒后打开预装<br>
+        FTUE：识别诱因、场景延续<br>
+        留存：较纯 DT 更高<br>
+        变现：动态调整
+      </div>
+    </div>
+    <div class="comp-card t4 animate-in stagger-4">
+      <div class="comp-icon">&#9670;</div>
+      <div class="comp-title">AppLovin 总计</div>
+      <div class="comp-subtitle">不管有无助攻</div>
+      <div class="comp-metric">
+        核心共性：受素材感召<br>
+        FTUE：素材一致性优先<br>
+        留存：两极分化<br>
+        变现：偏高压回收成本
+      </div>
+    </div>
+    <div class="comp-card t5 animate-in">
+      <div class="comp-icon">&#9670;</div>
+      <div class="comp-title">DT 总计</div>
+      <div class="comp-subtitle">不管有无助攻</div>
+      <div class="comp-metric">
+        基调：低成本、大规模<br>
+        FTUE：降噪 + 快速转化<br>
+        留存：大浪淘金<br>
+        变现：偏温柔呵护
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 5. DOUBLE LABEL ═══ -->
+<section id="double-label">
+  <span class="section-label">05 &nbsp; Multi-Touch Attribution</span>
+  <h2>多渠道助攻的<span class="accent-m">双重标签</span>策略</h2>
+  <p class="section-desc">
+    当 DT 预装用户被 AppLovin 广告唤醒激活时，AF 归因会把功劳记给 DT（预装优先级最高）。
+    但场景还原必须以"临门一脚"的广告素材为准 —— 这是本策略最核心的洞察。
+  </p>
+
+  <blockquote>
+    "在场景还原的世界里，谁最后说动了用户，谁就是 FTUE 的导演。即使 AF 记录了 DT，游戏逻辑也必须识别出 AppLovin 的助攻行为，并将 FTUE 的指挥权交给那次点击背后的广告素材。"
+    <cite>— 归因看"账单"，场景看"动机"</cite>
+  </blockquote>
+
+  <div class="grid-2" style="margin-top:24px;">
+    <div class="glass-card accent-magenta">
+      <h3>&loz; 背景标签 (DT)</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">
+        代表用户的"身份环境"。预装用户已有图标视觉记忆，包体已在本机。<br>
+        → <strong>加载和启动速度应当极快</strong>，缩短 TTV<br>
+        → 无需复杂注册或权限引导
+      </p>
+    </div>
+    <div class="glass-card accent-cyan">
+      <h3>&loz; 诱因标签 (AppLovin)</h3>
+      <p style="font-size:0.85rem;color:var(--muted);">
+        代表用户的"即时需求"。决定了落地页的关卡内容、BGM 和 Aha! Moment。<br>
+        → 以 <strong>末次点击的素材 ID</strong> 为场景还原基准<br>
+        → 落地即玩，跳过通用新手剧情
+      </p>
+    </div>
+  </div>
+
+  <div class="glass-card accent-green" style="margin-top:20px;">
+    <h3>&loz; FTUE 分流逻辑（伪代码）</h3>
+    <p style="font-family:'Geist Mono',monospace;font-size:0.82rem;color:var(--muted);line-height:1.8;">
+      <span style="color:var(--muted-soft);">// 双重标签判定</span><br>
+      background_tag = <span style="color:var(--ivy-500);">getInstallSource()</span>;  <span style="color:var(--muted-soft);">// "DT" | "Organic" | "Store"</span><br>
+      trigger_tag = <span style="color:var(--ivy-500);">getLastClickCreative()</span>;   <span style="color:var(--muted-soft);">// "AppLovin_campaign_0421" | null</span><br><br>
+      <span style="color:var(--violet);">if</span> (trigger_tag != null) {<br>
+      &nbsp;&nbsp;<span style="color:var(--muted-soft);">// 以诱因为准做场景还原</span><br>
+      &nbsp;&nbsp;loadCreativeLevel(trigger_tag.materialId);<br>
+      &nbsp;&nbsp;<span style="color:var(--muted-soft);">// 同时利用背景标签优势</span><br>
+      &nbsp;&nbsp;<span style="color:var(--violet);">if</span> (background_tag == <span style="color:var(--ivy-500);">"DT"</span>) skipOnboarding();<br>
+      } <span style="color:var(--violet);">else</span> {<br>
+      &nbsp;&nbsp;<span style="color:var(--muted-soft);">// 纯背景标签决定 FTUE 分支</span><br>
+      &nbsp;&nbsp;routeByBackground(background_tag);<br>
+      }
+    </p>
+  </div>
+</section>
+
+<!-- ═══ 6. AD STRATEGY ═══ -->
+<section id="ads">
+  <span class="section-label">06 &nbsp; IAA Monetization</span>
+  <h2>各渠道<span class="accent-a">广告策略</span>矩阵</h2>
+  <p class="section-desc">
+    广告是 FTUE 的一部分 —— 出现太早或太频繁会直接抵消留存优化。基于各渠道用户留存曲线和商业价值，采取分群策略配置广告。
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>用户来源</th><th>广告首秀时机</th><th>频率控制</th><th>瀑布流策略</th><th>变现哲学</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge cyan">自然搜索/榜单</span></td><td>极晚 (前3-5关后或第二Session)</td><td>低频 · 保护高 LTV 潜质</td><td>高价层 Top Tier · 高底价 Bidding</td><td>温柔呵护</td></tr>
+        <tr><td><span class="badge magenta">短视频/TikTok</span></td><td>中时 (达成爽点后触发)</td><td>中频 · 与游戏节奏平衡</td><td>混合竞价 · 中高底价</td><td>平衡型</td></tr>
+        <tr><td><span class="badge amber">买量广告 AppLovin</span></td><td>中时 (素材关卡完成后)</td><td>中频 · 插屏间隔 ≥ 60-90s</td><td>混合竞价 · 中高底价</td><td>精准高压</td></tr>
+        <tr><td><span class="badge coral">信息流/预装</span></td><td>较晚 (10分钟后展示)</td><td>极低频 · 避免厌烦卸载</td><td>保量填充 · 中低价为主</td><td>极温柔</td></tr>
+        <tr><td><span class="badge green">网赚/积分墙</span></td><td>极早 (前30秒引导看激励视频)</td><td>极高频 · 不设上限</td><td>低价层 Backfill · 100%填充</td><td>量大于价</td></tr>
+        <tr><td><span class="badge cyan">好友分享/小程序</span></td><td>极晚 (第一Session无广告)</td><td>低频 · 保护社交裂变链路</td><td>高价值层 · 转化价值极高</td><td>极度呵护</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="glass-card accent-coral" style="margin-top:20px;">
+    <h3>&#9888; 广告策略红线</h3>
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <p style="font-weight:600;margin-bottom:4px;">绝对禁止</p>
+        <p style="font-size:0.82rem;color:var(--muted);">Aha! Moment 发生前或发生瞬间弹出插屏广告。这会直接摧毁多巴胺峰值 → 导致卸载。</p>
+      </div>
+      <div>
+        <p style="font-weight:600;margin-bottom:4px;">最佳实践</p>
+        <p style="font-size:0.82rem;color:var(--muted);">在 Aha! Moment 的多巴胺高点之后，提供"增强爽感"选项 —— "观看视频，将宝箱升级为传说级宝箱"。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7. DECISION TREE ═══ -->
+<section id="decision">
+  <span class="section-label">07 &nbsp; Decision Flow</span>
+  <h2>FTUE <span class="accent-g">分流决策树</span></h2>
+  <p class="section-desc">
+    用户进入游戏的第一秒，系统执行以下判定流程。每个分支匹配一套独立的 FTUE 体验。
+  </p>
+
+  <div class="chart-box">
+    <div class="flow-row" style="justify-content:center;">
+      <div class="flow-node" style="border-color:var(--ivy-600);">
+        <div class="fn-label">启动</div><div class="fn-title">App Launch</div>
+      </div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node" style="border-color:var(--violet);">
+        <div class="fn-label">归因判定</div><div class="fn-title">3-5s Timeout</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin:16px 0;">
+      <span style="display:inline-block;padding:8px 20px;border-radius:100px;border:1px solid var(--ivy-200);font-size:0.8rem;font-weight:600;">成功获取 Channel Tag</span>
+      <span style="margin:0 12px;color:var(--muted-soft);">|</span>
+      <span style="display:inline-block;padding:8px 20px;border-radius:100px;border:1px solid var(--line);font-size:0.8rem;color:var(--muted-soft);">超时 → 通用稳健版</span>
+    </div>
+    <div class="grid-4" style="margin-top:16px;">
+      <div class="flow-node" style="border-color:var(--ivy-600);">
+        <div class="fn-label" style="color:var(--ivy-600);">Organic</div><div class="fn-title">纯净探索模式</div>
+      </div>
+      <div class="flow-node" style="border-color:var(--violet);">
+        <div class="fn-label" style="color:var(--violet);">Video UA</div><div class="fn-title">素材对应模式</div>
+      </div>
+      <div class="flow-node" style="border-color:var(--ivy-500);">
+        <div class="fn-label" style="color:var(--ivy-500);">Rewarded</div><div class="fn-title">奖励任务模式</div>
+      </div>
+      <div class="flow-node" style="border-color:var(--coral);">
+        <div class="fn-label" style="color:var(--coral);">Feed / Preinstall</div><div class="fn-title">极简勾子模式</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px;">
+    <div class="glass-card accent-cyan">
+      <h4>双重标签特殊分流 (DT + AL)</h4>
+      <p style="font-size:0.82rem;color:var(--muted);">
+        当检测到 background = DT 且 trigger = AppLovin 时：<br>
+        1. 以 AL 素材 ID 加载场景（场景还原）<br>
+        2. 利用 DT 身份跳过注册流程（降噪加速）<br>
+        3. 变现策略：视同高成本唤醒用户，温柔呵护
+      </p>
+    </div>
+    <div class="glass-card accent-amber">
+      <h4>AB 实验建议</h4>
+      <p style="font-size:0.82rem;color:var(--muted);">
+        1. 预装用户 50/50 分流，测"高压广告 vs 温柔呵护"留存差异<br>
+        2. 短视频渠道分两套 Waterfall 配置对比总收益<br>
+        3. 自然量用户：有无"广告保护期"的 D7 留存对比
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 8. ROADMAP ═══ -->
+<section id="roadmap">
+  <span class="section-label">08 &nbsp; Implementation Roadmap</span>
+  <h2><span class="accent-g">执行路线图</span></h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>优先级</th><th>阶段</th><th>核心任务</th><th>预期周期</th><th>验证指标</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge coral">P0</span></td>
+          <td>Phase 1: 基础分流</td>
+          <td>接入 MMP SDK + Channel Tag 系统 + 3 条基础 FTUE 分支 (Organic / Paid / Rewarded)</td>
+          <td>2-3 周</td>
+          <td>D1 留存提升 15%+</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">P1</span></td>
+          <td>Phase 2: 精细化</td>
+          <td>7 渠道完整分支 + Deferred Deep Link + 双重标签策略</td>
+          <td>3-4 周</td>
+          <td>D7 留存提升 25%+</td>
+        </tr>
+        <tr>
+          <td><span class="badge cyan">P2</span></td>
+          <td>Phase 3: 动态优化</td>
+          <td>分渠道广告策略矩阵 + AB 实验框架 + 实时行为分流</td>
+          <td>4-6 周</td>
+          <td>ARPU 提升 20%+</td>
+        </tr>
+        <tr>
+          <td><span class="badge green">P3</span></td>
+          <td>Phase 4: AI 驱动</td>
+          <td>用户行为预测 + 动态难度调整 + 个性化 FTUE 生成</td>
+          <td>持续迭代</td>
+          <td>LTV 提升 30%+</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ BACK ═══ -->
+<section style="text-align:center;padding-bottom:60px;">
+  <a href="休闲手游留存提升全案策略_Reasonix_20260602.html" style="display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:100px;border:1px solid var(--ivy-200);background:var(--ivy-100);color:var(--ivy-600);text-decoration:none;font-weight:600;font-size:0.9rem;transition:all 0.3s;">&larr; 返回全案策略主报告</a>
+</section>
+
+
+<footer class="site-footer">
+  <p class="footer-links">
+    <a href="index.html">首页</a>
+    <span>·</span>
+    <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">全案报告</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html">PLTV 深度</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html">PLTV 结构化</a>
+    <span>·</span>
+    <a href="IAA游戏PLTV预测验证校准_20260615.html">PLTV 校准</a>
+  </p>
+  <p class="footer-brand"><span class="hosea-contact" tabindex="0" title="WECHAT:44848585
+EMAIL:HEHANQING@IVYMOBILE.COM" aria-label="BY IVYMOBILE HOSEA contact: WECHAT 44848585, EMAIL HEHANQING@IVYMOBILE.COM">BY IVYMOBILE HOSEA<span class="contact-popover" role="tooltip">WECHAT:44848585<br>EMAIL:HEHANQING@IVYMOBILE.COM</span></span></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IAA 广告策略：分群分时的精准压强 — IVYMOBILE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8faf7;
+  --paper: #ffffff;
+  --ink: #292524;
+  --muted: #78716c;
+  --muted-soft: #a8a29e;
+  --line: #e8f5e9;
+  --line-strong: #c8e6c9;
+  --ivy-50: #f6faf3;
+  --ivy-100: #e8f5e9;
+  --ivy-200: #c8e6c9;
+  --ivy-300: #a5d6a7;
+  --ivy-400: #81c784;
+  --ivy-500: #7cb342;
+  --ivy-600: #689f38;
+  --ivy-700: #558b2f;
+  --ivy-800: #33691e;
+  --warm-50: #fafaf9;
+  --warm-100: #f5f5f4;
+  --warm-200: #e7e5e4;
+  --warm-300: #d6d3d1;
+  --warm-500: #78716c;
+  --warm-700: #44403c;
+  --warm-800: #292524;
+  --sky: #4fc3f7;
+  --sky-soft: #e1f5fe;
+  --amber: #a76516;
+  --amber-soft: #fff3df;
+  --coral: #a7443e;
+  --coral-soft: #fae9e7;
+  --violet: #635099;
+  --violet-soft: #f0ecfa;
+  --shadow: 0 16px 36px rgba(36, 48, 42, 0.08);
+  --shadow-soft: 0 8px 22px rgba(36, 48, 42, 0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(248,250,247,0.98) 34%, #f8faf7 100%),
+    repeating-linear-gradient(90deg, rgba(124,179,66,0.045) 0, rgba(124,179,66,0.045) 1px, transparent 1px, transparent 72px);
+  color: var(--ink);
+  font-family: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(124,179,66,0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%);
+}
+body > * { position: relative; z-index: 1; }
+a { color: var(--ivy-700); text-underline-offset: 3px; }
+a:hover { color: var(--ivy-500); }
+code, pre, .formula {
+  font-family: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+}
+code {
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  border: 1px solid var(--ivy-100);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ivy-200); border-radius: 999px; }
+*:focus-visible { outline: 2px solid var(--ivy-500); outline-offset: 2px; border-radius: 4px; }
+
+nav, .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.topbar { padding: 0; display: block; }
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+nav .logo, .brand {
+  color: var(--ivy-700);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+nav .logo { font-family: 'Geist Mono', monospace; font-size: 0.82rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ivy-100);
+  color: var(--ivy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ivy-200);
+}
+.nav-links, nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+nav a, .nav-links a, .topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+nav a:hover, .nav-links a:hover, .topbar a:hover { color: var(--ivy-600); }
+
+header.hero, .hero {
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.78) 70%, rgba(248,250,247,0) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+#hero {
+  min-height: min(760px, 76dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 78px;
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.72) 70%, rgba(248,250,247,0) 100%);
+}
+section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 0;
+}
+main { min-width: 0; }
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+}
+.shell section { width: 100%; padding: 30px; margin-bottom: 26px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+.toc {
+  position: sticky;
+  top: 86px;
+  height: max-content;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.toc-title, .hero-panel-title {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.toc a { display: block; padding: 7px 0; color: var(--muted); text-decoration: none; font-size: 0.88rem; border-bottom: 1px solid #edf1eb; }
+.toc a:last-child { border-bottom: 0; }
+
+.section-label, .section-kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivy-700);
+  background: var(--ivy-50);
+  border: 1px solid var(--ivy-100);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ivy-400);
+  opacity: 0.8;
+}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.16; }
+h1 { font-size: clamp(2.7rem, 6vw, 5.3rem); font-weight: 800; letter-spacing: -0.04em; margin: 18px 0; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 16px; }
+h3 { margin: 0 0 10px; font-weight: 700; }
+h4 { margin: 0 0 8px; font-weight: 700; }
+.accent, .accent-c, h1 .line:last-child, .hl, .hl-cyan, .success { color: var(--ivy-700) !important; }
+.accent-m, .hl-magenta, .violet { color: var(--violet) !important; }
+.accent-g { color: var(--ivy-600) !important; }
+.accent-a, .warn { color: var(--amber) !important; }
+.danger { color: var(--coral) !important; }
+.section-desc, .hero p, .hero-lead, .hero-sub, .muted, p { color: var(--muted); }
+.section-desc { font-size: 1.05rem; max-width: 720px; line-height: 1.75; margin-bottom: 36px; }
+
+.hero-badge, #hero .hero-badge, .pill, .tag, .tag-row span, .time-badge, .phase, .badge, .metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid var(--ivy-200);
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge.cyan, .badge.green, .tag, .tag-sky { background: var(--ivy-50); color: var(--ivy-700); border-color: var(--ivy-200); }
+.badge.magenta, .phase.violet, .tag-violet { background: var(--violet-soft); color: var(--violet); border-color: #d8d0ef; }
+.badge.amber, .tag-amber, .phase.amber { background: var(--amber-soft); color: var(--amber); border-color: #f2d8af; }
+.badge.coral, .phase.coral { background: var(--coral-soft); color: var(--coral); border-color: #efc6c2; }
+.badge.blue, .phase.blue { background: var(--sky-soft); color: #286b8f; border-color: #c6e5f2; }
+
+.grid-2, .grid-3, .grid-4, .metric-grid, .hero-stats, .stat-row, .summary-grid, .audit-grid, .method-grid, .metrics-grid, .team-grid, .ref-grid, .source-grid, .signal-grid, .principle-grid, .vs-grid, .comp-grid, .hero-grid {
+  display: grid;
+  gap: 20px;
+}
+.grid-2, .compare-grid, .vs-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3, .metric-grid, .method-grid, .signal-grid, .comp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4, .hero-stats, .stat-row, .metrics-grid, .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .quote-box, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item, .flow-node {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 24px; }
+.glass-card:hover, .metric-tile:hover, .source-item:hover, .deep-link-card:hover, .comp-card:hover, .team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ivy-200) !important;
+  box-shadow: 0 14px 34px rgba(85,139,47,0.12);
+}
+.accent-cyan, .accent-green, .natural, .social { border-left: 3px solid var(--ivy-500) !important; }
+.accent-magenta, .video, .reward { border-left: 3px solid var(--violet) !important; }
+.accent-amber, .feed { border-left: 3px solid var(--amber) !important; }
+.accent-coral, .ads, .preinstall { border-left: 3px solid var(--coral) !important; }
+
+.card-icon, .channel-icon, .comp-icon, .signal-num, .pnum, .audit-index, .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  background: var(--ivy-50) !important;
+  color: var(--ivy-700) !important;
+  border: 1px solid var(--ivy-100);
+}
+.card-icon.magenta, .channel-icon.magenta, .comp-icon.magenta { background: var(--violet-soft) !important; color: var(--violet) !important; border-color: #d8d0ef; }
+.card-icon.amber, .channel-icon.amber, .comp-icon.amber { background: var(--amber-soft) !important; color: var(--amber) !important; border-color: #f2d8af; }
+.card-icon.coral, .channel-icon.coral, .comp-icon.coral { background: var(--coral-soft) !important; color: var(--coral) !important; border-color: #efc6c2; }
+.card-icon.cyan, .card-icon.green, .channel-icon.cyan, .channel-icon.green { background: var(--ivy-50) !important; color: var(--ivy-700) !important; }
+
+.metric-value, .stat-num, .hero-stat .stat-num, .val, .num, .value {
+  color: var(--ivy-700) !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.metric-value, .stat-num { font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.05; }
+.metric-label, .stat-label, .lbl, .signal span, .src-desc, .comp-subtitle, .channel-subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.glow-cyan, .glow-green { color: var(--ivy-700) !important; text-shadow: none !important; }
+.glow-magenta { color: var(--violet) !important; text-shadow: none !important; }
+.glow-coral { color: var(--coral) !important; text-shadow: none !important; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead, th { background: var(--ivy-50) !important; }
+th {
+  text-align: left;
+  padding: 14px 16px;
+  color: var(--ivy-700) !important;
+  border-bottom: 1px solid var(--ivy-100) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1eb !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0 !important; }
+tbody tr:hover td { background: var(--warm-50) !important; }
+
+.flow-row, .flow, .priority-stack, .pill-row, .metric-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1 1 180px;
+  min-width: 180px;
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+.step-num, .fn-label, .formula-label, .insight-label {
+  color: var(--ivy-700) !important;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.step-title, .fn-title, .channel-title, .comp-title { color: var(--ink); font-weight: 800; }
+.step-note { color: var(--muted) !important; font-size: 0.82rem; }
+.flow-arrow { color: var(--ivy-300); align-self: center; font-weight: 800; }
+
+.quote-box {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ivy-500) !important;
+  background: var(--ivy-50) !important;
+  color: var(--warm-700) !important;
+  box-shadow: none;
+  line-height: 1.75;
+}
+.chart-box canvas { max-width: 100%; }
+.chart-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deep-link-card, .back-link {
+  display: block;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 18px 20px;
+  color: var(--ink) !important;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.deep-link-inner { display: flex; align-items: center; gap: 16px; }
+.deep-link-title { display: block; color: var(--ivy-700) !important; font-weight: 800; margin-bottom: 4px; }
+.deep-link-sub { color: var(--muted); font-size: 0.86rem; }
+.deep-link-arrow { margin-left: auto; color: var(--ivy-500); }
+.compare-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { min-width: 58px; color: var(--muted); font-size: 0.78rem; }
+.bar-track { flex: 1; height: 8px; background: var(--ivy-100) !important; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--ivy-500) !important; }
+.bar-fill.us, .dot.us { background: var(--ivy-500) !important; }
+.bar-fill.br, .dot.br { background: var(--amber) !important; }
+.bar-pct { min-width: 44px; color: var(--warm-700); font-size: 0.78rem; font-weight: 700; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.timeline, .checklist { display: grid; gap: 14px; }
+.timeline-item, .framework-item, .method, .signal, .rec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.accordion-header { cursor: pointer; font-weight: 800; color: var(--ink); }
+.accordion-body { color: var(--muted); margin-top: 10px; }
+.formula-box, .formula { background: var(--ivy-50) !important; color: var(--warm-700) !important; border-color: var(--ivy-100) !important; }
+.shimmer-text { color: var(--ivy-700) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ivy-500); display: inline-block; }
+.scroll-hint { color: var(--muted-soft); font-size: 0.78rem; margin-top: 18px; }
+.animate-in, .reveal { opacity: 1 !important; transform: none !important; }
+footer, .footer {
+  margin-top: 40px;
+  padding: 36px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+}
+footer p, .footer p, .footnote, .footer-note { color: var(--muted) !important; }
+
+body.ivy-redirect {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 24px;
+}
+body.ivy-redirect p {
+  max-width: 520px;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+body.ivy-redirect a { font-weight: 800; color: var(--ivy-700); }
+
+@media (max-width: 980px) {
+  .shell, .hero-inner { grid-template-columns: 1fr; }
+  .toc { position: relative; top: 0; }
+  .grid-3, .grid-4, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .comp-grid, .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  nav, .topbar-inner { padding: 0 16px; min-height: 58px; }
+  nav .nav-links, .nav-links { display: none; }
+  section { width: min(100% - 32px, 1180px); padding: 48px 0; }
+  #hero { min-height: auto; padding-top: 54px; padding-bottom: 42px; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+  h2 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  .grid-2, .grid-3, .grid-4, .compare-grid, .chart-row, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid, .method-grid, .signal-grid, .comp-grid, .hero-grid { grid-template-columns: 1fr; }
+  .glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 18px; }
+  .deep-link-inner { align-items: flex-start; }
+}
+
+.site-footer {
+  margin-top: 44px !important;
+  padding: 32px 24px !important;
+  border-top: 1px solid var(--line, #e8f5e9) !important;
+  background: rgba(255,255,255,0.76) !important;
+  color: var(--muted, #78716c) !important;
+  text-align: center !important;
+}
+.site-footer p { margin: 0; color: var(--muted, #78716c) !important; }
+.site-footer p + p { margin-top: 8px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.footer-links a {
+  color: var(--ivy-700, #558b2f) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.footer-links a:hover { color: var(--ivy-500, #7cb342) !important; }
+.footer-brand { font-size: 0.78rem; letter-spacing: 0.04em; }
+.hosea-contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivy-700, #558b2f);
+  font-weight: 800;
+  cursor: help;
+  outline: none;
+}
+.contact-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px);
+  min-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--ivy-200, #c8e6c9);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(36,48,42,0.14);
+  color: var(--warm-700, #44403c);
+  font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 100;
+}
+.contact-popover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+.hosea-contact:hover .contact-popover,
+.hosea-contact:focus .contact-popover,
+.hosea-contact:focus-visible .contact-popover,
+.footer-brand:hover .contact-popover,
+.footer-brand:focus-within .contact-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+body.ivy-redirect { align-content: center; }
+body.ivy-redirect .site-footer {
+  width: min(520px, calc(100vw - 48px));
+  margin: 18px auto 0 !important;
+  border: 1px solid var(--line, #e8f5e9) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 8px 22px rgba(36,48,42,0.05));
+}
+@media (max-width: 720px) {
+  .site-footer { padding: 26px 16px !important; }
+  .footer-links { gap: 8px; font-size: 0.8rem; }
+  .contact-popover { min-width: 230px; white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+<nav><span class="logo">IAA STRATEGY</span><a href="休闲手游留存提升全案策略_Reasonix_20260602.html">&larr; 返回全案策略</a></nav>
+
+<section id="hero">
+<div class="hero-badge">&#9670; IVYMOBILE MONETIZATION ENGINE</div>
+<h2>广告策略：<span class="accent">分群分时的精准压强</span></h2>
+<p class="section-desc" style="font-size:1.15rem;">广告不应是"收费站"，而应设计成"补给站"。以长线留存拉高 LTV 为目标，按渠道来源、用户行为、设备性能三维度动态调整广告压强。</p>
+<div class="stat-row">
+<div class="stat-box"><div class="stat-num glow-coral">-37%</div><div class="stat-label">统一高压 D1 留存降幅</div></div>
+<div class="stat-box"><div class="stat-num glow-cyan">$0.85</div><div class="stat-label">差异化策略 ARPU</div></div>
+<div class="stat-box"><div class="stat-num glow-green">45%</div><div class="stat-label">差异化 D1 留存</div></div>
+<div class="stat-box"><div class="stat-num glow-magenta">5x</div><div class="stat-label">长线 LTV 提升</div></div>
+</div>
+<div class="quote-box">核心哲学：从"榨取价值"转向"培养习惯"。在休闲游戏中，广告不应被视为"收费站"，而应被设计成"补给站"。</div>
+</section>
+
+<section id="segmentation">
+<span class="section-label">01 &nbsp; User Segmentation Matrix</span>
+<h2>分群策略：<span class="accent-a">5 类用户的广告压强矩阵</span></h2>
+<p class="section-desc">基于渠道来源、用户意向度、获客成本和留存潜力的交叉分析，为每类用户定制独立的广告策略。</p>
+<div class="table-wrap"><table>
+<thead><tr><th>用户分群</th><th>广告首秀时机</th><th>频率控制</th><th>瀑布流策略</th><th>变现哲学</th><th>广告类型偏好</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;"><span class="badge cyan">自然搜索/榜单</span></td><td>极晚 — 前 3-5 关后或第二 Session</td><td>低频 — 保护高 LTV 潜质</td><td>高价层 Top Tier — 高底价 Bidding ($50+$40+$30)</td><td>温柔呵护 · 长线留存优先</td><td><span class="badge green">激励视频为主</span></td></tr>
+<tr><td style="font-weight:600;"><span class="badge magenta">短视频/TikTok</span></td><td>中时 — AHA "爽点"达成后触发</td><td>中频 — 与游戏节奏平衡</td><td>混合竞价 — 中高底价</td><td>精准兑现 · 情绪驱动</td><td><span class="badge amber">激励视频 + 可控插屏</span></td></tr>
+<tr><td style="font-weight:600;"><span class="badge magenta">买量 AppLovin</span></td><td>中时 — 素材对应关卡后</td><td>中频 — 插屏间隔≥60-90s</td><td>混合竞价 — 中高底价</td><td>快速回本 — D0-D3 精准高压</td><td><span class="badge amber">激励+插屏 混合</span></td></tr>
+<tr><td style="font-weight:600;"><span class="badge amber">信息流/预装</span></td><td>较晚 — 安装 10 分钟+后</td><td>极低频 — 避免直接卸载</td><td>保量填充 — 中低价填充</td><td>先建兴趣 · 再变现</td><td><span class="badge green">极低频激励视频</span></td></tr>
+<tr><td style="font-weight:600;"><span class="badge coral">网赚/积分墙</span></td><td>极早 — 前 30s 引导看激励视频</td><td>极高频 — 不设上限</td><td>低价层 Backfill — 100% 填充 ($5-$10)</td><td>用户预期就是看广告拿奖</td><td><span class="badge coral">激励视频高频</span></td></tr>
+<tr><td style="font-weight:600;"><span class="badge green">好友分享/社交</span></td><td>极晚 — 第一 Session 无广告</td><td>低频 — 保护社交裂变链路</td><td>高价值层 — 精品广告</td><td>社交体验绝对优先</td><td><span class="badge green">仅激励视频</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="timing">
+<span class="section-label">02 &nbsp; Ad Timing Design</span>
+<h2>广告时机：<span class="accent-m">保护 AHA 时刻是第一条铁律</span></h2>
+<div class="quote-box" style="border-left-color:var(--coral);background:rgba(167,68,62,0.05);">广告绝不能出现在用户感受到"爽"之前。AHA 时刻发生前或发生瞬间强插广告，是留存的第一杀手。</div>
+<div class="grid-2" style="margin-top:24px;">
+<div class="glass-card accent-green"><div class="card-icon green">&#9670;</div><h3 style="font-size:1rem;">新用户广告保护期</h3><p style="font-size:0.82rem;margin-top:8px;"><strong>自然量/高品质渠道：</strong>安装后 2 小时内或前 5 个关卡不弹插屏广告。<br><strong>社交渠道：</strong>第一 Session 完全无广告。<br><strong>信息流/预装：</strong>前 10 分钟保持纯净体验。</p></div>
+<div class="glass-card accent-cyan"><div class="card-icon cyan">&#9670;</div><h3 style="font-size:1rem;">触发点优化</h3><p style="font-size:0.82rem;margin-top:8px;"><strong>激励视频：</strong>作为"救命稻草"出现 — 关卡失败时、"再来一次"时。<br><strong>插屏广告：</strong>必须在关卡结束（心流中断点）出现。严禁在游戏进行中或刚进首页时弹出。</p></div>
+</div>
+</section>
+
+<section id="frequency">
+<span class="section-label">03 &nbsp; Frequency Control</span>
+<h2>频率控制：<span class="accent">精细化阈值 + 动态衰减</span></h2>
+<div class="grid-3">
+<div class="glass-card accent-cyan"><div class="card-icon cyan">&#9670;</div><h3 style="font-size:1rem;">动态上限</h3><p style="font-size:0.82rem;margin-top:8px;">网赚用户：不设上限（留存与奖励挂钩）<br>买量用户：插屏间隔≥60-90s<br>自然量用户：每 Session 插屏≤2 次<br>社交用户：每 Session 插屏 0 次</p></div>
+<div class="glass-card accent-magenta"><div class="card-icon magenta">&#9670;</div><h3 style="font-size:1rem;">衰减模型</h3><p style="font-size:0.82rem;margin-top:8px;">用户 FTUE 阶段连过 10 关 → 判定 IAP 潜力 → 自动降低广告频率。反之，用户在关卡停滞 → 增加激励视频入口（"看广告复活"）但不增加插屏。</p></div>
+<div class="glass-card accent-green"><div class="card-icon green">&#9670;</div><h3 style="font-size:1rem;">变现过敏检测</h3><p style="font-size:0.82rem;margin-top:8px;">首次见插屏即杀进程 → 标记"高敏感用户" → D3 前屏蔽所有插屏，只留激励视频。先让他养成每天打开游戏的肌肉记忆。</p></div>
+</div>
+</section>
+
+<section id="waterfall">
+<span class="section-label">04 &nbsp; Waterfall + Bidding Strategy</span>
+<h2>瀑布流竞价：<span class="accent-a">分层底价 + 混合模式</span></h2>
+<p class="section-desc">2026 年主流方案：App Bidding（应用内竞价）+ Waterfall（瀑布流）混合模式。不同渠道用户跑独立配置。</p>
+<div class="phase-card"><h4><span class="badge cyan">高意向渠道（自然量/社交）</span> — Top Tier Bidding</h4><p>瀑布流顶部设置多个高底价层级：$50 → $40 → $30。用户标签精准、溢价高。优先接入头部 DSP 的 Bidding 请求。</p></div>
+<div class="phase-card"><h4><span class="badge magenta">中意向渠道（短视频/买量）</span> — 混合竞价</h4><p>中高底价 + Bidding 混合。保持 $20-$35 底价区间，同时开放 Bidding 竞争。AB 测试不同底价对填充率和 eCPM 的影响。</p></div>
+<div class="phase-card"><h4><span class="badge amber">低意向渠道（信息流/预装）</span> — 保量填充</h4><p>不要设置过多高价层（会增加请求延迟）。快速下穿到中低价层 $5-$15。优先保证填充率，防止广告位空白。</p></div>
+<div class="phase-card"><h4><span class="badge coral">任务驱动渠道（网赚/积分墙）</span> — 低价走量</h4><p>仅保留最低价层 $3-$8，追求 100% 填充。用户基数大、eCPM 低但总收益可观。eCPM × 展示数 往往高于强行挂高价。</p></div>
+</section>
+
+<section id="vs">
+<span class="section-label">05 &nbsp; Strategy Comparison</span>
+<h2>错误 vs 正确：<span class="accent-c">差异化广告策略的威力</span></h2>
+<div class="vs-grid">
+<div class="vs-card bad"><h3 style="color:var(--coral);margin-bottom:12px;">统一高压策略</h3>
+<div class="metric-row"><div class="metric-item"><div class="val" style="color:var(--coral);">28%</div><div class="lbl">D1 留存</div></div><div class="metric-item"><div class="val" style="color:var(--coral);">5%</div><div class="lbl">D7 留存</div></div><div class="metric-item"><div class="val" style="color:var(--coral);">$1.10</div><div class="lbl">ARPU（短期）</div></div></div>
+<p style="font-size:0.82rem;margin-top:12px;">对自然量用户采用和网赚用户一样的广告策略 → 短期 ARPU 虚高，但 D7 留存暴跌 72%。180 天 LTV 全面崩溃。预装用户打一星差评。</p></div>
+<div class="vs-card good"><h3 style="color:var(--ivy-500);margin-bottom:12px;">差异化广告策略</h3>
+<div class="metric-row"><div class="metric-item"><div class="val" style="color:var(--ivy-500);">45%</div><div class="lbl">D1 留存</div></div><div class="metric-item"><div class="val" style="color:var(--ivy-500);">18%</div><div class="lbl">D7 留存</div></div><div class="metric-item"><div class="val" style="color:var(--ivy-500);">$0.85</div><div class="lbl">ARPU（稳定）</div></div></div>
+<p style="font-size:0.82rem;margin-top:12px;">自然量设 2h 保护期 + 前 5 关无插屏。激励视频作为"救命稻草"。长线 LTV 持续走高。180 天用户价值远超短期套利模式。</p></div>
+</div>
+</section>
+
+<section id="honeymoon">
+<span class="section-label">06 &nbsp; Ad Honeymoon Period</span>
+<h2>"广告蜜月期"：<span class="accent-g">用克制换长线</span></h2>
+<div class="grid-2">
+<div class="glass-card accent-green"><div class="card-icon green">&#9670;</div><h3 style="font-size:1rem;">蜜月期设计</h3><p style="font-size:0.82rem;margin-top:8px;"><strong>D0-D3：</strong>仅激励视频（Rewarded Video），0 插屏。让用户建立"这游戏不烦人"的第一印象。<br><strong>D4-D7：</strong>逐步引入少量插屏（每 Session 1 次），观察用户行为反弹。<br><strong>D8+：</strong>根据用户分群动态调整频率。</p></div>
+<div class="glass-card accent-cyan"><div class="card-icon cyan">&#9670;</div><h3 style="font-size:1rem;">关键权衡</h3><p style="font-size:0.82rem;margin-top:8px;">180 天回本 vs 前 3 天收几分钱。<br>问自己：你愿意为 D7 留存从 5% 提升到 18% 而牺牲短期 ARPU 的 $0.25 吗？<br>答案：愿意——因为 180 天 LTV 会感谢现在的决定。</p></div>
+</div>
+</section>
+
+<section id="device-ads">
+<span class="section-label">07 &nbsp; Device-Tiered Ad Strategy</span>
+<h2>分设备性能的 <span class="accent-m">广告加载策略</span></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>设备档次</th><th>广告加载策略</th><th>内存管理</th><th>素材策略</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;"><span class="badge green">高端 / 中高端</span></td><td>后台静默预载 1-2 条高清视频广告</td><td>标准管理</td><td>高清视频 + 高码率素材</td></tr>
+<tr><td style="font-weight:600;"><span class="badge amber">中端</span></td><td>关卡结束前按需缓存</td><td>播放后释放非必要资源</td><td>标清视频 + ASTC 纹理压缩</td></tr>
+<tr><td style="font-weight:600;"><span class="badge coral">低端 / 极低端</span></td><td>播广告前手动 UnloadUnusedAssets</td><td>一进一出策略 — 暂停主循环</td><td>静态插屏优先 + 低码率视频</td></tr>
+</tbody></table></div>
+<div class="grid-2" style="margin-top:20px;">
+<div class="glass-card accent-amber"><div class="card-icon amber">&#9670;</div><h3 style="font-size:1rem;">静态补位方案</h3><p style="font-size:0.82rem;margin-top:8px;">视频广告加载超时 → 自动切换为与游戏美术风格统一的静态插屏。防止用户面对黑屏无所适从。网络好时预下载 3-5 条静态广告作为垫片。</p></div>
+<div class="glass-card accent-cyan"><div class="card-icon cyan">&#9670;</div><h3 style="font-size:1rem;">视觉预告 (The Tease)</h3><p style="font-size:0.82rem;margin-top:8px;">广告按钮加"呼吸感"动画。SDK 检测素材未预载时 → 按钮灰色/加载中。比点下去后转圈圈、甚至卡死 5 秒好一万倍。</p></div>
+</div>
+</section>
+
+<section id="dynamic">
+<span class="section-label">08 &nbsp; Dynamic Pressure Adjustment</span>
+<h2>动态压强：<span class="accent-a">基于用户行为的实时调整</span></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>用户行为信号</th><th>判定逻辑</th><th>广告策略调整</th></tr></thead>
+<tbody>
+<tr><td style="font-weight:600;">连过 10 关 · 高活跃</td><td>有 IAP 转化潜力</td><td><span class="badge green">降低广告频率 50%</span> — 优先培养付费习惯</td></tr>
+<tr><td style="font-weight:600;">同一关卡失败 3 次+</td><td>挫败感累积中</td><td><span class="badge amber">仅展示激励视频"复活"</span> — 关闭插屏</td></tr>
+<tr><td style="font-weight:600;">首见插屏即杀进程</td><td>变现高敏感</td><td><span class="badge coral">D3 前完全屏蔽插屏</span> — 仅保留激励视频</td></tr>
+<tr><td style="font-weight:600;">Session 时长 < 2min</td><td>正在失去兴趣</td><td><span class="badge amber">暂停本次 Session 所有广告</span> — 提供"免费体力 30min"</td></tr>
+<tr><td style="font-weight:600;">连续 7 天每日看广告</td><td>广告高容忍</td><td><span class="badge green">适度增加激励视频入口深度</span> — 提供"去广告"订阅选项</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="roadmap">
+<span class="section-label">09 &nbsp; Implementation Roadmap</span>
+<h2>广告策略 <span class="accent-g">执行路线图</span></h2>
+<div class="phase-card"><h4><span class="badge coral">P0 · 立即</span> 检查首个插屏广告时机</h4><p>确认首个插屏在 AHA 之后。若在前 3 关弹出——立即移到第 8 关之后。这是零成本、最快见效的改动。</p></div>
+<div class="phase-card"><h4><span class="badge amber">P1 · 1-2 周</span> 建立渠道分群广告配置</h4><p>基于 MMP 归因数据打 Channel Tag，为 5 类用户配置独立广告策略。跑 AB 测试："无广告纯净版"vs"正常版"留存差异。</p></div>
+<div class="phase-card"><h4><span class="badge cyan">P2 · 2-4 周</span> 部署动态压强引擎</h4><p>基于用户行为信号实时调整广告频率。集成变现过敏检测 + 衰减模型。分设备档次配置加载策略。</p></div>
+<div class="phase-card"><h4><span class="badge green">P3 · 4-8 周</span> 分层瀑布流 + 独立 AB 实验</h4><p>短视频和网赚渠道分别跑独立 Waterfall 配置。混合 Bidding + Waterfall 模式上线。建立"广告压强-留存-ARPU"三角监控面板。</p></div>
+<div class="quote-box" style="margin-top:32px;border-left-color:var(--ivy-500);background:rgba(124,179,66,0.05);">最终目标：让广告成为用户体验的一部分而非干扰。自然量用户觉得"这游戏不烦人"，网赚用户觉得"看广告真划算"，买量用户觉得"广告没骗我"。</div>
+</section>
+
+
+<footer class="site-footer">
+  <p class="footer-links">
+    <a href="index.html">首页</a>
+    <span>·</span>
+    <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">全案报告</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html">PLTV 深度</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html">PLTV 结构化</a>
+    <span>·</span>
+    <a href="IAA游戏PLTV预测验证校准_20260615.html">PLTV 校准</a>
+  </p>
+  <p class="footer-brand"><span class="hosea-contact" tabindex="0" title="WECHAT:44848585
+EMAIL:HEHANQING@IVYMOBILE.COM" aria-label="BY IVYMOBILE HOSEA contact: WECHAT 44848585, EMAIL HEHANQING@IVYMOBILE.COM">BY IVYMOBILE HOSEA<span class="contact-popover" role="tooltip">WECHAT:44848585<br>EMAIL:HEHANQING@IVYMOBILE.COM</span></span></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>休闲手游留存提升全案策略 — IVYMOBILE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f8faf7;
+  --paper: #ffffff;
+  --ink: #292524;
+  --muted: #78716c;
+  --muted-soft: #a8a29e;
+  --line: #e8f5e9;
+  --line-strong: #c8e6c9;
+  --ivy-50: #f6faf3;
+  --ivy-100: #e8f5e9;
+  --ivy-200: #c8e6c9;
+  --ivy-300: #a5d6a7;
+  --ivy-400: #81c784;
+  --ivy-500: #7cb342;
+  --ivy-600: #689f38;
+  --ivy-700: #558b2f;
+  --ivy-800: #33691e;
+  --warm-50: #fafaf9;
+  --warm-100: #f5f5f4;
+  --warm-200: #e7e5e4;
+  --warm-300: #d6d3d1;
+  --warm-500: #78716c;
+  --warm-700: #44403c;
+  --warm-800: #292524;
+  --sky: #4fc3f7;
+  --sky-soft: #e1f5fe;
+  --amber: #a76516;
+  --amber-soft: #fff3df;
+  --coral: #a7443e;
+  --coral-soft: #fae9e7;
+  --violet: #635099;
+  --violet-soft: #f0ecfa;
+  --shadow: 0 16px 36px rgba(36, 48, 42, 0.08);
+  --shadow-soft: 0 8px 22px rgba(36, 48, 42, 0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(248,250,247,0.98) 34%, #f8faf7 100%),
+    repeating-linear-gradient(90deg, rgba(124,179,66,0.045) 0, rgba(124,179,66,0.045) 1px, transparent 1px, transparent 72px);
+  color: var(--ink);
+  font-family: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(124,179,66,0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%);
+}
+body > * { position: relative; z-index: 1; }
+a { color: var(--ivy-700); text-underline-offset: 3px; }
+a:hover { color: var(--ivy-500); }
+code, pre, .formula {
+  font-family: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+}
+code {
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  border: 1px solid var(--ivy-100);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ivy-200); border-radius: 999px; }
+*:focus-visible { outline: 2px solid var(--ivy-500); outline-offset: 2px; border-radius: 4px; }
+
+nav, .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.topbar { padding: 0; display: block; }
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+nav .logo, .brand {
+  color: var(--ivy-700);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+nav .logo { font-family: 'Geist Mono', monospace; font-size: 0.82rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ivy-100);
+  color: var(--ivy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ivy-200);
+}
+.nav-links, nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+nav a, .nav-links a, .topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+nav a:hover, .nav-links a:hover, .topbar a:hover { color: var(--ivy-600); }
+
+header.hero, .hero {
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.78) 70%, rgba(248,250,247,0) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+#hero {
+  min-height: min(760px, 76dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 78px;
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.72) 70%, rgba(248,250,247,0) 100%);
+}
+section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 0;
+}
+main { min-width: 0; }
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+}
+.shell section { width: 100%; padding: 30px; margin-bottom: 26px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+.toc {
+  position: sticky;
+  top: 86px;
+  height: max-content;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.toc-title, .hero-panel-title {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.toc a { display: block; padding: 7px 0; color: var(--muted); text-decoration: none; font-size: 0.88rem; border-bottom: 1px solid #edf1eb; }
+.toc a:last-child { border-bottom: 0; }
+
+.section-label, .section-kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivy-700);
+  background: var(--ivy-50);
+  border: 1px solid var(--ivy-100);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ivy-400);
+  opacity: 0.8;
+}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.16; }
+h1 { font-size: clamp(2.7rem, 6vw, 5.3rem); font-weight: 800; letter-spacing: -0.04em; margin: 18px 0; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 16px; }
+h3 { margin: 0 0 10px; font-weight: 700; }
+h4 { margin: 0 0 8px; font-weight: 700; }
+.accent, .accent-c, h1 .line:last-child, .hl, .hl-cyan, .success { color: var(--ivy-700) !important; }
+.accent-m, .hl-magenta, .violet { color: var(--violet) !important; }
+.accent-g { color: var(--ivy-600) !important; }
+.accent-a, .warn { color: var(--amber) !important; }
+.danger { color: var(--coral) !important; }
+.section-desc, .hero p, .hero-lead, .hero-sub, .muted, p { color: var(--muted); }
+.section-desc { font-size: 1.05rem; max-width: 720px; line-height: 1.75; margin-bottom: 36px; }
+
+.hero-badge, #hero .hero-badge, .pill, .tag, .tag-row span, .time-badge, .phase, .badge, .metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid var(--ivy-200);
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge.cyan, .badge.green, .tag, .tag-sky { background: var(--ivy-50); color: var(--ivy-700); border-color: var(--ivy-200); }
+.badge.magenta, .phase.violet, .tag-violet { background: var(--violet-soft); color: var(--violet); border-color: #d8d0ef; }
+.badge.amber, .tag-amber, .phase.amber { background: var(--amber-soft); color: var(--amber); border-color: #f2d8af; }
+.badge.coral, .phase.coral { background: var(--coral-soft); color: var(--coral); border-color: #efc6c2; }
+.badge.blue, .phase.blue { background: var(--sky-soft); color: #286b8f; border-color: #c6e5f2; }
+
+.grid-2, .grid-3, .grid-4, .metric-grid, .hero-stats, .stat-row, .summary-grid, .audit-grid, .method-grid, .metrics-grid, .team-grid, .ref-grid, .source-grid, .signal-grid, .principle-grid, .vs-grid, .comp-grid, .hero-grid {
+  display: grid;
+  gap: 20px;
+}
+.grid-2, .compare-grid, .vs-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3, .metric-grid, .method-grid, .signal-grid, .comp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4, .hero-stats, .stat-row, .metrics-grid, .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .quote-box, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item, .flow-node {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 24px; }
+.glass-card:hover, .metric-tile:hover, .source-item:hover, .deep-link-card:hover, .comp-card:hover, .team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ivy-200) !important;
+  box-shadow: 0 14px 34px rgba(85,139,47,0.12);
+}
+.accent-cyan, .accent-green, .natural, .social { border-left: 3px solid var(--ivy-500) !important; }
+.accent-magenta, .video, .reward { border-left: 3px solid var(--violet) !important; }
+.accent-amber, .feed { border-left: 3px solid var(--amber) !important; }
+.accent-coral, .ads, .preinstall { border-left: 3px solid var(--coral) !important; }
+
+.card-icon, .channel-icon, .comp-icon, .signal-num, .pnum, .audit-index, .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  background: var(--ivy-50) !important;
+  color: var(--ivy-700) !important;
+  border: 1px solid var(--ivy-100);
+}
+.card-icon.magenta, .channel-icon.magenta, .comp-icon.magenta { background: var(--violet-soft) !important; color: var(--violet) !important; border-color: #d8d0ef; }
+.card-icon.amber, .channel-icon.amber, .comp-icon.amber { background: var(--amber-soft) !important; color: var(--amber) !important; border-color: #f2d8af; }
+.card-icon.coral, .channel-icon.coral, .comp-icon.coral { background: var(--coral-soft) !important; color: var(--coral) !important; border-color: #efc6c2; }
+.card-icon.cyan, .card-icon.green, .channel-icon.cyan, .channel-icon.green { background: var(--ivy-50) !important; color: var(--ivy-700) !important; }
+
+.metric-value, .stat-num, .hero-stat .stat-num, .val, .num, .value {
+  color: var(--ivy-700) !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.metric-value, .stat-num { font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.05; }
+.metric-label, .stat-label, .lbl, .signal span, .src-desc, .comp-subtitle, .channel-subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.glow-cyan, .glow-green { color: var(--ivy-700) !important; text-shadow: none !important; }
+.glow-magenta { color: var(--violet) !important; text-shadow: none !important; }
+.glow-coral { color: var(--coral) !important; text-shadow: none !important; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead, th { background: var(--ivy-50) !important; }
+th {
+  text-align: left;
+  padding: 14px 16px;
+  color: var(--ivy-700) !important;
+  border-bottom: 1px solid var(--ivy-100) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1eb !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0 !important; }
+tbody tr:hover td { background: var(--warm-50) !important; }
+
+.flow-row, .flow, .priority-stack, .pill-row, .metric-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1 1 180px;
+  min-width: 180px;
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+.step-num, .fn-label, .formula-label, .insight-label {
+  color: var(--ivy-700) !important;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.step-title, .fn-title, .channel-title, .comp-title { color: var(--ink); font-weight: 800; }
+.step-note { color: var(--muted) !important; font-size: 0.82rem; }
+.flow-arrow { color: var(--ivy-300); align-self: center; font-weight: 800; }
+
+.quote-box {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ivy-500) !important;
+  background: var(--ivy-50) !important;
+  color: var(--warm-700) !important;
+  box-shadow: none;
+  line-height: 1.75;
+}
+.chart-box canvas { max-width: 100%; }
+.chart-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deep-link-card, .back-link {
+  display: block;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 18px 20px;
+  color: var(--ink) !important;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.deep-link-inner { display: flex; align-items: center; gap: 16px; }
+.deep-link-title { display: block; color: var(--ivy-700) !important; font-weight: 800; margin-bottom: 4px; }
+.deep-link-sub { color: var(--muted); font-size: 0.86rem; }
+.deep-link-arrow { margin-left: auto; color: var(--ivy-500); }
+.compare-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { min-width: 58px; color: var(--muted); font-size: 0.78rem; }
+.bar-track { flex: 1; height: 8px; background: var(--ivy-100) !important; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--ivy-500) !important; }
+.bar-fill.us, .dot.us { background: var(--ivy-500) !important; }
+.bar-fill.br, .dot.br { background: var(--amber) !important; }
+.bar-pct { min-width: 44px; color: var(--warm-700); font-size: 0.78rem; font-weight: 700; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.timeline, .checklist { display: grid; gap: 14px; }
+.timeline-item, .framework-item, .method, .signal, .rec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.accordion-header { cursor: pointer; font-weight: 800; color: var(--ink); }
+.accordion-body { color: var(--muted); margin-top: 10px; }
+.formula-box, .formula { background: var(--ivy-50) !important; color: var(--warm-700) !important; border-color: var(--ivy-100) !important; }
+.shimmer-text { color: var(--ivy-700) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ivy-500); display: inline-block; }
+.scroll-hint { color: var(--muted-soft); font-size: 0.78rem; margin-top: 18px; }
+.animate-in, .reveal { opacity: 1 !important; transform: none !important; }
+footer, .footer {
+  margin-top: 40px;
+  padding: 36px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+}
+footer p, .footer p, .footnote, .footer-note { color: var(--muted) !important; }
+
+body.ivy-redirect {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 24px;
+}
+body.ivy-redirect p {
+  max-width: 520px;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+body.ivy-redirect a { font-weight: 800; color: var(--ivy-700); }
+
+@media (max-width: 980px) {
+  .shell, .hero-inner { grid-template-columns: 1fr; }
+  .toc { position: relative; top: 0; }
+  .grid-3, .grid-4, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .comp-grid, .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  nav, .topbar-inner { padding: 0 16px; min-height: 58px; }
+  nav .nav-links, .nav-links { display: none; }
+  section { width: min(100% - 32px, 1180px); padding: 48px 0; }
+  #hero { min-height: auto; padding-top: 54px; padding-bottom: 42px; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+  h2 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  .grid-2, .grid-3, .grid-4, .compare-grid, .chart-row, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid, .method-grid, .signal-grid, .comp-grid, .hero-grid { grid-template-columns: 1fr; }
+  .glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 18px; }
+  .deep-link-inner { align-items: flex-start; }
+}
+
+.site-footer {
+  margin-top: 44px !important;
+  padding: 32px 24px !important;
+  border-top: 1px solid var(--line, #e8f5e9) !important;
+  background: rgba(255,255,255,0.76) !important;
+  color: var(--muted, #78716c) !important;
+  text-align: center !important;
+}
+.site-footer p { margin: 0; color: var(--muted, #78716c) !important; }
+.site-footer p + p { margin-top: 8px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.footer-links a {
+  color: var(--ivy-700, #558b2f) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.footer-links a:hover { color: var(--ivy-500, #7cb342) !important; }
+.footer-brand { font-size: 0.78rem; letter-spacing: 0.04em; }
+.hosea-contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivy-700, #558b2f);
+  font-weight: 800;
+  cursor: help;
+  outline: none;
+}
+.contact-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px);
+  min-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--ivy-200, #c8e6c9);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(36,48,42,0.14);
+  color: var(--warm-700, #44403c);
+  font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 100;
+}
+.contact-popover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+.hosea-contact:hover .contact-popover,
+.hosea-contact:focus .contact-popover,
+.hosea-contact:focus-visible .contact-popover,
+.footer-brand:hover .contact-popover,
+.footer-brand:focus-within .contact-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+body.ivy-redirect { align-content: center; }
+body.ivy-redirect .site-footer {
+  width: min(520px, calc(100vw - 48px));
+  margin: 18px auto 0 !important;
+  border: 1px solid var(--line, #e8f5e9) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 8px 22px rgba(36,48,42,0.05));
+}
+@media (max-width: 720px) {
+  .site-footer { padding: 26px 16px !important; }
+  .footer-links { gap: 8px; font-size: 0.8rem; }
+  .contact-popover { min-width: 230px; white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ══════════════════ -->
+<nav>
+  <span class="logo">IVYMOBILE RETENTION PLAYBOOK</span>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#pltv">PLTV</a></li>
+    <li><a href="#ftue">FTUE</a></li>
+    <li><a href="#channels">Channels</a></li>
+    <li><a href="#aha">AHA</a></li>
+    <li><a href="#daily">Daily</a></li>
+    <li><a href="#churn">Churn</a></li>
+    <li><a href="#push">Push</a></li>
+    <li><a href="#iaa">IAA</a></li>
+    <li><a href="#devices">Devices</a></li>
+    <li><a href="#engine">Engine</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════ HERO ═════════════════ -->
+<section id="hero">
+  <div class="hero-badge"><span class="pulse-dot"></span> IVYMOBILE RETENTION PLAYBOOK v3.0</div>
+  <h1>
+    <span class="line">从首秀到长线：</span>
+    <span class="line shimmer-text">休闲手游留存全案策略</span>
+  </h1>
+  <p class="section-desc" style="font-size:1.15rem; max-width:720px;">
+    整合 PLTV 预测模型、FTUE 千人千面、渠道差异化引导、设备性能分级优化、流失预测与实时挽回、IAA 广告策略、每日挑战系统 —— 
+    一套由数据智能驱动的、覆盖 D0 到 D180+ 完整用户生命周期的留存作战手册。
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="stat-num">60-80%</div><div class="stat-label">D1 自然流失率</div></div>
+    <div class="hero-stat"><div class="stat-num">3-5x</div><div class="stat-label">差异化 FTUE 留存提升</div></div>
+    <div class="hero-stat"><div class="stat-num">6 档</div><div class="stat-label">设备性能分级体系</div></div>
+    <div class="hero-stat"><div class="stat-num">7 渠道</div><div class="stat-label">差异化引导策略</div></div>
+  </div>
+  <div class="scroll-hint">Scroll to explore &darr;</div>
+</section>
+
+<!-- ══════════ 01. EXECUTIVE SUMMARY ═══════════════════ -->
+<section id="overview">
+  <span class="section-label">01 &nbsp; Executive Summary</span>
+  <h2>留存即<span class="accent">一切</span></h2>
+  <p class="section-desc">
+    在 IAA 休闲手游赛道，获客成本持续攀升。留存每提升 1 个百分点，LTV 可提升 5-8%。本方案以 "预期的精准匹配" 为核心理念，围绕 FTUE、渠道、设备、变现四大支柱构建完整的留存提升体系。
+  </p>
+
+  <div class="metric-grid">
+    <div class="metric-tile animate-in stagger-1">
+      <div class="metric-value danger">60-80%</div>
+      <div class="metric-label">安装后 24h 内流失</div>
+    </div>
+    <div class="metric-tile animate-in stagger-2">
+      <div class="metric-value">~72%</div>
+      <div class="metric-label">Android 全球份额</div>
+    </div>
+    <div class="metric-tile animate-in stagger-3">
+      <div class="metric-value success">42%</div>
+      <div class="metric-label">美国中高端+设备占比</div>
+    </div>
+    <div class="metric-tile animate-in stagger-4">
+      <div class="metric-value warn">50%</div>
+      <div class="metric-label">巴西低端+设备占比</div>
+    </div>
+    <div class="metric-tile animate-in stagger-5">
+      <div class="metric-value">&lt;30s</div>
+      <div class="metric-label">低端机 AHA 触发窗口</div>
+    </div>
+    <div class="metric-tile animate-in stagger-6">
+      <div class="metric-value">3-5s</div>
+      <div class="metric-label">归因识别硬超时阈值</div>
+    </div>
+  </div>
+
+  <a href="MD/休闲手游用户分群运营策略.md" class="deep-link-card" target="_blank" style="margin-top:24px;">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-500);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-500);">休闲手游用户分群运营策略深度参考 &rarr;</span>
+        <span class="deep-link-sub">含 5 大用户分群维度（来源/动机/行为/商业价值/设备）、7 种渠道来源深度拆解、动态分流逻辑、广告压强与 LTV 平衡模型、行业标杆案例</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <!-- Strategy Framework -->
+  <div class="flow-row" style="margin-top:48px;">
+    <div class="flow-step">
+      <div class="step-num">STEP 1</div>
+      <div class="step-title">渠道识别</div>
+    </div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">
+      <div class="step-num">STEP 2</div>
+      <div class="step-title">FTUE 分流</div>
+    </div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">
+      <div class="step-num">STEP 3</div>
+      <div class="step-title">AHA 触发</div>
+    </div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">
+      <div class="step-num">STEP 4</div>
+      <div class="step-title">习惯养成</div>
+    </div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">
+      <div class="step-num">STEP 5</div>
+      <div class="step-title">流失预警</div>
+    </div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">
+      <div class="step-num">STEP 6</div>
+      <div class="step-title">实时挽回</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 02. PLTV PREDICTIVE LTV ═══════════════════ -->
+<section id="pltv">
+  <span class="section-label">02 &nbsp; PLTV Predictive LTV</span>
+  <h2>PLTV：<span class="accent">预测用户生命周期价值</span></h2>
+  <p class="section-desc">
+    PLTV（Predictive Lifetime Value）是整套留存策略的<b>数据大脑</b>。基于用户 D0-D3 早期行为通过算法模型预测未来总收益，其结果直接驱动后续每个环节的分群决策——从买量出价、渠道分流、FTUE 差异化到动态广告压强的精准部署。
+  </p>
+
+  <div class="metric-grid" style="margin-bottom:20px;">
+    <div class="metric-tile"><div class="metric-value success" style="font-size:1.1rem;">D0→D3</div><div class="metric-label">数据采集窗口</div></div>
+    <div class="metric-tile"><div class="metric-value" style="font-size:1.1rem;">D30</div><div class="metric-label">典型预测终点</div></div>
+    <div class="metric-tile"><div class="metric-value warn" style="font-size:1.1rem;">+40-60%</div><div class="metric-label">买量 ROI 提升潜力</div></div>
+    <div class="metric-tile"><div class="metric-value danger" style="font-size:1.1rem;">20+</div><div class="metric-label">关键特征维度</div></div>
+  </div>
+
+  <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(167,101,22,0.15);color:var(--amber);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--amber);">PLTV：预测用户生命周期价值深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 PLTV vs LTV 核心区别、IAA 产品三阶段预测演进、5 大数据维度详细拆解（归因/玩法/广告交互/衍生指标/目标标签）、《Puzzle Bricks Legend》定制化特征工程、三大算法公式完整推演（留存积分/线性回归/XGBoost）、千人千面动态变现落地框架、<strong>全量用户 180 天 ROAS 100% 目标拆解（eCPI/两段式预测/逆向推导）</strong></span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html" class="deep-link-card" target="_blank" style="margin-top:16px;">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:var(--ivy-100);color:var(--ivy-700);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title">PLTV：预测用户生命周期价值结构化分析报告 &rarr;</span>
+        <span class="deep-link-sub">将原始问答整理为可执行方法论，覆盖 IAA 产品数据采集、模型预测、180 天 ROAS 推导与工程落地方案。</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <a href="IAA游戏PLTV预测验证校准_20260615.html" class="deep-link-card" target="_blank" style="margin-top:16px;">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:var(--ivy-100);color:var(--ivy-700);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title">IAA 游戏 PLTV 预测验证校准执行报告 &rarr;</span>
+        <span class="deep-link-sub">把 D180 回本目标拆成 D0/D7/D28 可执行买量目标，并建立滚动时间窗回测、多地平线预测、eCPM 水位和长线乘数校准闭环。</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-3" style="margin-top:20px;">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>🎯 买量出价优化</h3>
+      <p style="font-size:0.82rem;">首日 PLTV 预测实时对比 CPI。PLTV &gt; CPI 则加量，反之叫停，不等 30 天回算，当天决策。</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>🔄 千人千面动态变现</h3>
+      <p style="font-size:0.82rem;">高 PLTV 用户降压保留存（低频插屏），低 PLTV 用户高压变现（高频插屏），最大化全生命周期收益。</p>
+    </div>
+    <div class="glass-card accent-green">
+      <div class="card-icon green">&#9670;</div>
+      <h3>🔔 高价值用户挽回</h3>
+      <p style="font-size:0.82rem;">预警高 PLTV 用户流失迹象时，即刻下发最高规格干预奖励，优先保障长线留存。</p>
+    </div>
+  </div>
+
+  <div class="glass-card" style="margin-top:20px;border-left:3px solid var(--amber);">
+    <h3 style="color:var(--amber);">📐 24 小时数据快照机制</h3>
+    <p style="font-size:0.85rem;">用户激活后 <strong>绝对时间 24 小时</strong>，将归因属性、玩法交互、广告行为等全部特征打包送入 ML 模型推理，输出预估 D30 PLTV。预测结果实时回传买量端（tROAS 出价）、游戏端（广告压强切换）和运营端（流失干预）。</p>
+  </div>
+
+  <!-- Blended 180D Section -->
+  <div class="glass-card" style="margin-top:20px;border-left:3px solid var(--coral);">
+    <h3 style="color:var(--coral);">🎯 全量用户 180 天 ROAS 100% 目标拆解</h3>
+    <p style="font-size:0.85rem;">当目标为"全量用户（含自然量）180 天 ROAS 100%"时，引入 <strong>eCPI（有效获客成本）</strong>模型和<strong>两段式预测</strong>架构：</p>
+    <div class="grid-3" style="margin-top:12px;">
+      <div style="background:rgba(167,68,62,0.06);border-radius:8px;padding:12px;text-align:center;">
+        <p style="font-weight:700;color:var(--coral);font-size:0.9rem;">eCPI 公式</p>
+        <p style="font-size:0.8rem;font-family:'Geist Mono',monospace;color:var(--ivy-600);">eCPI = CPI × (1 - 自然量%)</p>
+        <p style="font-size:0.72rem;color:var(--muted-soft);">自然量补贴买量成本</p>
+      </div>
+      <div style="background:rgba(124,179,66,0.06);border-radius:8px;padding:12px;text-align:center;">
+        <p style="font-weight:700;color:var(--ivy-600);font-size:0.9rem;">两段式预测</p>
+        <p style="font-size:0.8rem;">D0→D30 ML 微观预测</p>
+        <p style="font-size:0.8rem;">D30→D180 大盘乘数 (1.5-2.2x)</p>
+      </div>
+      <div style="background:rgba(99,80,153,0.06);border-radius:8px;padding:12px;text-align:center;">
+        <p style="font-weight:700;color:var(--violet);font-size:0.9rem;">逆向拆解</p>
+        <p style="font-size:0.8rem;">180D 目标 → D30 tROAS</p>
+        <p style="font-size:0.8rem;">买量团队今日可执行 KPI</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 03. FTUE FRAMEWORK ══════════════════════ -->
+<section id="ftue">
+  <span class="section-label">03 &nbsp; FTUE Framework</span>
+  <h2>首秀体验：<span class="accent">前 5 分钟定生死</span></h2>
+  <p class="section-desc">
+    FTUE（First-Time User Experience）是用户从下载到完成第一个核心任务的完整过程。它不是一套新手引导弹窗，而是一个"隐形管家"——在用户困惑前给出提示，在用户枯燥前展示魅力。
+  </p>
+
+  <a href="FTUE首秀体验深度报告_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon">&#9654;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title">FTUE 深度专题报告 &rarr;</span>
+        <span class="deep-link-sub">含渠道归因技术方案、AppsFlyer 竞态处理、千人千面教程设计、IAA 广告保护期策略等完整工程化指南</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-3">
+    <div class="glass-card accent-cyan animate-in stagger-1">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>Phase 1: 引导 Onboarding</h3>
+      <p>身份识别 + 环境熟悉。越简越好，解释每一个权限请求的"为什么"。先玩后注，移除所有非必要点击。采用渐进式披露，只在需要时展示功能。</p>
+    </div>
+    <div class="glass-card accent-magenta animate-in stagger-2">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>Phase 2: Aha! Moment</h3>
+      <p>用户第一次感受到"有用"或"惊艳"的瞬间。Facebook 10 天加 7 个好友，Slack 发送 2000 条消息。目标：缩短 TTV（Time to Value）至 30 秒以内。</p>
+    </div>
+    <div class="glass-card accent-green animate-in stagger-3">
+      <div class="card-icon green">&#9670;</div>
+      <h3>Phase 3: 习惯养成</h3>
+      <p>从"首秀"到"日常"。通过每日挑战、进度可视化、沉没成本构建，让产品从"偶尔打开"变成"每日习惯"。利用 Hook Model：触发→行动→可变酬赏→投入。</p>
+    </div>
+  </div>
+
+  <div class="chart-box" style="margin-top:32px;">
+    <h4>FTUE 三阶段转化漏斗 — 各阶段关键指标与流失风险</h4>
+    <canvas id="ftueFunnel"></canvas>
+  </div>
+</section>
+
+<!-- ══════════ 03. CHANNEL STRATEGY ════════════════════ -->
+<section id="channels">
+  <span class="section-label">04 &nbsp; Channel Strategy</span>
+  <h2>千人千面：<span class="accent-m">渠道差异化 FTUE</span></h2>
+  <p class="section-desc">
+    不同渠道用户的"进门姿势"与"心理预期"完全不同。系统必须在用户进入的第一秒通过 MMP（如 AppsFlyer）完成归因识别，并自动分流到对应的 FTUE 分支。
+  </p>
+
+  <a href="千人千面渠道差异化FTUE_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(99,80,153,0.15);color:var(--violet);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--violet);">千人千面：渠道差异化 FTUE 深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 7 种渠道深度拆解、5 种用户来源对比（纯AL/纯DT/助攻型）、AppsFlyer 双重标签策略、归因 vs 场景还原决策树、分渠道广告保护期矩阵</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>用户来源</th>
+          <th>用户心智</th>
+          <th>FTUE 核心目标</th>
+          <th>关键手段</th>
+          <th>AHA 窗口</th>
+          <th>广告策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge cyan">自然搜索/榜单</span></td>
+          <td>"我要玩这个"</td>
+          <td>证明产品好玩</td>
+          <td>展现高品质画面，快速进入核心关卡，跳过冗长剧情</td>
+          <td>30-120s</td>
+          <td><span class="badge green">极晚 · 低频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge magenta">短视频/TikTok</span></td>
+          <td>"我也想玩成那样"</td>
+          <td>情绪共鸣 · 场景对齐</td>
+          <td>还原视频挑战关卡，保持 BGM 和视觉风格一致</td>
+          <td>15-30s</td>
+          <td><span class="badge amber">中时 · 中频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge magenta">买量广告 AppLovin</span></td>
+          <td>"我要玩广告里的内容"</td>
+          <td>别骗我 · 要一致</td>
+          <td>前置广告对应素材关卡，缩短 TTV，先玩后注</td>
+          <td>15-30s</td>
+          <td><span class="badge amber">中时 · 中频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">信息流广告</span></td>
+          <td>"我就看一眼"</td>
+          <td>极速转化 · 零压开局</td>
+          <td>极简入场，10 秒内送首笔奖励，砍掉一切剧情</td>
+          <td>10-15s</td>
+          <td><span class="badge green">较晚 · 极低频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">网赚/积分墙</span></td>
+          <td>"别浪费我时间"</td>
+          <td>奖励路径透明化</td>
+          <td>进度条常驻，教学即引导，尝试转化为核心玩家</td>
+          <td>即刻</td>
+          <td><span class="badge coral">极早 · 极高频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge green">好友分享/小程序</span></td>
+          <td>"我来看朋友"</td>
+          <td>社交融入 · 环境衔接</td>
+          <td>Deep Link 自动加入房间，跳过通用引导</td>
+          <td>30-60s</td>
+          <td><span class="badge green">极晚 · 低频</span></td>
+        </tr>
+        <tr>
+          <td><span class="badge cyan">预装/DT 量</span></td>
+          <td>"你是谁？"</td>
+          <td>引起好奇 · 极简路径</td>
+          <td>10 秒内触发交互反馈，严禁强推权限弹窗</td>
+          <td>10-15s</td>
+          <td><span class="badge green">极晚 · 极低频</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tech: Channel Identification -->
+  <div class="glass-card accent-cyan" style="margin-top:24px;">
+    <h3 style="display:flex;align-items:center;gap:8px;">
+      <span class="card-icon cyan" style="margin-bottom:0;width:28px;height:28px;font-size:0.8rem;">&#9670;</span>
+      渠道识别技术方案 — Channel Tag System
+    </h3>
+    <div class="grid-2" style="margin-top:16px;">
+      <div>
+        <p style="font-weight:600;margin-bottom:4px;">主方案：MMP SDK（AppsFlyer/Adjust）</p>
+        <p style="font-size:0.82rem;">
+          启动时同步初始化，设置 3-5s 硬超时。成功 → 差异化引导；超时 → 降级通用版。<br>
+          获取到归因后立即本地持久化，异步埋点与同步判定分离。
+        </p>
+      </div>
+      <div>
+        <p style="font-weight:600;margin-bottom:4px;">辅助方案</p>
+        <p style="font-size:0.82rem;">
+          Deferred Deep Link（好友分享） · Google Install Referrer（Android 商店）<br>
+          渠道包 Channel ID（预装） · 双重标签策略（DT+AL 助攻）
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <a href="渠道识别基建技术方案_Reasonix_20260602.html" class="deep-link-card" target="_blank" style="margin-top:24px;">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-600);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-600);">渠道识别基建技术方案深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 MMP/DDL/Install Referrer 三位一体架构、6 种技术方案对比、iOS vs Android 差异适配、全链路 5 步落地指南、3 大巨坑避坑方案、4 个隐藏问题预警、官方文档链接</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+</section>
+
+<!-- ══════════ 04. AHA MOMENT DESIGN ═══════════════════ -->
+<section id="aha">
+  <span class="section-label">05 &nbsp; AHA Moment Design</span>
+  <h2>AHA 时刻：<span class="accent">多巴胺的精确制导</span></h2>
+  <p class="section-desc">
+    AHA 时刻 = 感官悦纳 + 心流进入 + 价值认同。按设备性能分级设计触发时机和表现形式。核心原则：绝对不要在 AHA 时刻发生前强插广告。
+  </p>
+
+  <a href="AHA时刻多巴胺精确制导_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(167,101,22,0.15);color:var(--amber);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--amber);">AHA 时刻：多巴胺的精确制导深度报告 &rarr;</span>
+        <span class="deep-link-sub">含三大核心要素、三种设计维度、黄金 3 步走策略、分设备 AHA 差异化、5 种玩法 AHA 设计、AHA+IAA 冲突解决方案、行业标杆案例（Duolingo/King/TikTok/Playrix）、度量框架与执行路线图</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-2">
+    <div class="glass-card accent-green">
+      <div class="card-icon green">&#9670;</div>
+      <h3>低端机 AHA 策略</h3>
+      <p style="font-weight:600;color:var(--ivy-500);margin-bottom:8px;">触发窗口：安装后 15-30s</p>
+      <p>补偿加载损耗的耐心额度。无字引导 + 即时反馈：一次点击 → 金币喷泉/全屏消除。核心保障：特效精简为 2D 贴图，但音效和触控反馈必须严格同步。稳定的帧率是产生 AHA 的前提。</p>
+    </div>
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>高端机 AHA 策略</h3>
+      <p style="font-weight:600;color:var(--ivy-600);margin-bottom:8px;">触发窗口：安装后 60-120s</p>
+      <p>利用性能盈余提供感官峰值。粒子特效 + 动态阴影 + Haptic 触觉反馈。分阶段触发：先华丽转场字幕 → 第一个核心操作成功 → 全屏特效奖励。让玩家觉得"这游戏有大作风范"。</p>
+    </div>
+  </div>
+
+  <div class="glass-card accent-magenta" style="margin-top:20px;">
+    <h3 style="display:flex;align-items:center;gap:8px;">
+      <span class="card-icon magenta" style="margin-bottom:0;width:28px;height:28px;font-size:0.8rem;">&#9670;</span>
+      "黄金 3 步走" AHA 布局策略
+    </h3>
+    <div class="grid-3" style="margin-top:16px;">
+      <div>
+        <p style="font-weight:700;color:var(--ivy-600);">Step 1: 极简上手 (0-15s)</p>
+        <p style="font-size:0.82rem;">无字引导。点击屏幕瞬间看到显著且华丽的效果。消除挫败感，建立操作自信。</p>
+      </div>
+      <div>
+        <p style="font-weight:700;color:var(--violet);">Step 2: 获得爽感 (15-60s)</p>
+        <p style="font-size:0.82rem;">第一个关卡成功。奖励不仅是过关 — 全屏烟花、角色跳舞、金币快速跳动。建立心流。</p>
+      </div>
+      <div>
+        <p style="font-weight:700;color:var(--ivy-500);">Step 3: 展示目标 (60-120s)</p>
+        <p style="font-size:0.82rem;">展示"大奖"——更牛的皮肤/技能暗示。此时植入第一个激励视频点："看广告翻倍奖励"。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AHA by game type -->
+  <div class="table-wrap" style="margin-top:24px;">
+    <table>
+      <thead>
+        <tr><th>玩法类型</th><th>AHA 触发场景</th><th>设计要点</th><th>广告植入时机</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600;">方块消除 Block Blast</td>
+          <td>全屏/多行连消 + 特效炸裂</td>
+          <td>Combo 维持的节奏流体感，从"绝境"到"逢生"</td>
+          <td>连消结束、分数结算后</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">三消 Match-3</td>
+          <td>特殊元素合成 + 特效联动</td>
+          <td>炸弹+彩虹球相邻的"上帝布局"，步数用尽时免费赠 5 步</td>
+          <td>关卡通过、宝箱开启后</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">合成 Merge 2/3</td>
+          <td>高阶物品合成成功 + 场景变化</td>
+          <td>气泡礼物补位缺失道具，能量耗尽时引导侧向收集</td>
+          <td>合成完成、新区域解锁后</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ 05. DAILY CHALLENGE SYSTEM ══════════════ -->
+<section id="daily">
+  <span class="section-label">06 &nbsp; Daily Challenge System</span>
+  <h2>每日挑战：<span class="accent-g">天然的"用户行为基准线"</span></h2>
+  <p class="section-desc">
+    每日挑战 + 月度奖杯不仅是留存激励工具，更是预测流失的精密温度计。任何偏离基准线的行为（中断、耗时变长、重试激增）都是在发送"求救信号"。
+  </p>
+
+  <a href="每日挑战系统深度报告_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(99,80,153,0.15);color:var(--violet);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--violet);">每日挑战系统深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 3 大行为异变信号监测、月度奖杯心理学、阶段勋章拆分、连胜护盾 Streak Freeze、社交损失厌恶、Duolingo Birdbrain 深度对比、Easybrain/Vita 行业标杆、Hook Model 闭环设计</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-3">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>连续性中断预警</h3>
+      <p style="font-weight:600;">信号：15 天连续 → 突然中断 2 天</p>
+      <p>含义：月度目标"破产"→ 破罐子破摔心理。干预：立即推送补签卡或激励视频找回进度，保护沉没成本。</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>耗时异常预警</h3>
+      <p style="font-weight:600;">信号：挑战耗时 >> 历史均值 · 重试 > 3 次</p>
+      <p>含义：认知过载 → 挫败感累积。干预：动态难度下调 Secret Winning Seed → 悄悄下发"简单模式"。</p>
+    </div>
+    <div class="glass-card accent-amber">
+      <div class="card-icon amber">&#9670;</div>
+      <h3>月末真空期预警</h3>
+      <p style="font-weight:600;">信号：28-30 号领奖杯后次日不登录</p>
+      <p>含义：阶段性目标达成 → 动力丧失。干预：领奖瞬间展示下月奖杯"剪影"→ 开启大师挑战赛 → 无缝衔接。</p>
+    </div>
+  </div>
+
+  <div class="glass-card accent-green" style="margin-top:20px;">
+    <h3>进阶设计：超越基础月度奖杯</h3>
+    <div class="grid-2" style="margin-top:12px;">
+      <div>
+        <p style="font-weight:600;color:var(--ivy-500);">阶段勋章拆分</p>
+        <p style="font-size:0.85rem;">不要只设"全勤奖杯"。拆分为 7 天 / 15 天 / 30 天阶段性勋章，给进度落后的用户一个"够得着"的目标，防止中途弃赛。</p>
+      </div>
+      <div>
+        <p style="font-weight:600;color:var(--ivy-500);">连胜护盾 Streak Freeze</p>
+        <p style="font-size:0.85rem;">借鉴 Duolingo：要求提前装备护盾 → 增加投资成本。AI 识别活跃衰减时主动推送检查护盾状态 → 变被动挽留为主动资产维护。</p>
+      </div>
+      <div>
+        <p style="font-weight:600;color:var(--ivy-500);">社交损失厌恶</p>
+        <p style="font-size:0.85rem;">借鉴 Snapchat：展示好友连续挑战天数。断掉不仅是你的损失，还会影响好友排名 → 双向压力比冷冰冰的 Push 强数倍。</p>
+      </div>
+      <div>
+        <p style="font-weight:600;color:var(--ivy-500);">进度可视化回归</p>
+        <p style="font-size:0.85rem;">借鉴 Headspace：展示累计挑战天数、总消除方块数、达到的"段位"等级 → 量化成就感 → 唤起对半途而废的规避。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box" style="margin-top:24px;">
+    <h4>每日挑战系统 — 行为信号 → 干预策略矩阵</h4>
+    <canvas id="dailyChart"></canvas>
+  </div>
+</section>
+
+<!-- ══════════ 06. CHURN PREDICTION & RECOVERY ═════ -->
+<section id="churn">
+  <span class="section-label">07 &nbsp; Churn Prediction & Recovery</span>
+  <h2>流失预测：<span class="accent-m">从"行为求救信号"到"实时挽回"</span></h2>
+  <p class="section-desc">
+    流失不是瞬间发生的——用户在离开前会发出微小的"求救信号"。核心思路：识别行为变异 → 实施非对称干预 → 保护沉没成本。
+  </p>
+
+  <a href="流失预测与实时挽回深度报告_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(167,68,62,0.15);color:var(--coral);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--coral);">流失预测与实时挽回深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 D0-D180+ 全生命周期 13 个预警信号、分阶段挽回手段矩阵、多邻国/King/TikTok 案例拆解、每日挑战行为异变监测、异常行为监控器架构、预装渠道特殊挽留策略</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="timeline-item">
+      <span class="time-badge d0">D0 — FTUE 阶段 (首日)</span>
+      <h4>早期流失预警</h4>
+      <p>
+        <strong>预警信号：</strong>强制引导中停顿 3-5s（认知负荷过重）· 前 5 关失败 2 次+（挫败感累积）· 第一次见插屏广告即杀进程（变现过敏）<br>
+        <strong>挽回手段：</strong>动态难度下调 Secret Winning Seed · 场景还原 Creative Match · 广告静默期降压 · 10s 内触发正向反馈
+      </p>
+    </div>
+    <div class="timeline-item d7">
+      <span class="time-badge d7">D7 — 习惯养成阶段</span>
+      <h4>活跃密度下降预警</h4>
+      <p>
+        <strong>预警信号：</strong>登录频率较 D1-D3 基准下降 40%+ · Session 间隔拉长 · 同一关卡连续失败 5 次且不再点"看广告复活"<br>
+        <strong>挽回手段：</strong>渐进式功能回撤（隐藏复杂入口→回归纯净模式）· 隐形资产赠送（悄悄送强力道具）· 离线 Push："我们为你预存了一个超大炸弹"
+      </p>
+    </div>
+    <div class="timeline-item d30">
+      <span class="time-badge d30">D30 — 成熟期</span>
+      <h4>目标达成后动力丧失</h4>
+      <p>
+        <strong>预警信号：</strong>月度奖杯领取后次日不登录 · 每日挑战连续性中断 2 天+ · 核心循环停滞<br>
+        <strong>挽回手段：</strong>补签卡/连胜护盾保护沉没成本 · 展示下月奖杯"剪影"实现无缝衔接 · 阶段性勋章拆分（7/15/30 天）降低全勤压力 · 社交损失厌恶（"你的好友已超越你"）
+      </p>
+    </div>
+    <div class="timeline-item d180">
+      <span class="time-badge d180">D180+ — 长线阶段</span>
+      <h4>内容审美疲劳</h4>
+      <p>
+        <strong>预警信号：</strong>切歌率升高（频繁跳过内容）· 每日挑战耗时异常缩短或拖长 · 广告点击率断崖下降<br>
+        <strong>挽回手段：</strong>时空胶囊/年度回顾唤起情感记忆 · 全新玩法维度引入（如限时活动）· 场景化切换打破僵局 · 价值再确认："你已累计消除 10 万方块"
+      </p>
+    </div>
+  </div>
+
+  <!-- Best Practices -->
+  <h3 style="margin-top:40px;font-size:1.2rem;font-weight:700;">行业标杆借鉴 / Industry Benchmarks</h3>
+  <div class="grid-2">
+    <div class="glass-card accent-cyan">
+      <h3>Duolingo Birdbrain AI</h3>
+      <p>在用户感到挫败之前预判正确率 → 实时调整题目难度 → 始终维持在心流区。连胜护盾要求提前装备 → 利用损失厌恶 + 资产管理心理。定时推送匹配用户习惯时段 → 情境触发。</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <h3>King Candy Crush</h3>
+      <p>复杂度阶梯：AI 模拟数百万次试玩 → 识别"高压关" → 连败后自动切换为"释放关"。波动式难度（一松一紧）→ 避免负面反馈循环。失败后不强制广告 → 保护留存优先。</p>
+    </div>
+    <div class="glass-card accent-green">
+      <h3>Playrix Homescapes</h3>
+      <p>短中长三层事件驱动 → 预测流失时推送限时活动。结构化游戏时间奖励 → Session 变短时送"无限体力 30min" → 强制延长在线时长增加沉没成本。</p>
+    </div>
+    <div class="glass-card accent-amber">
+      <h3>TikTok 多巴胺补偿</h3>
+      <p>退出预警：下滑加速 + 停留 < 1.5s + 频繁点"不感兴趣"→ 强制插入 Top 1% 爆款视频 + 推荐高热度直播 → 改变内容维度打破流失僵局。</p>
+    </div>
+  </div>
+
+  <div class="chart-box" style="margin-top:24px;">
+    <h4>全生命周期流失预警 — 关键信号与干预节点</h4>
+    <canvas id="churnChart"></canvas>
+  </div>
+</section>
+
+<!-- ══════════ 07. PUSH NOTIFICATION STRATEGY ══════════ -->
+<section id="push">
+  <span class="section-label">08 &nbsp; Push Notification Strategy</span>
+  <h2>PUSH 策略：<span class="accent">非对称性干预</span>提升产品粘度</h2>
+  <p class="section-desc">
+    PUSH 不是"打扰用户"，而是在精确的心理拐点用精确的文案触发精确的行为。核心逻辑：行为变异监测 → 千人千面触发 → 非对称补偿 → 保护沉没成本。
+  </p>
+
+  <a href="PUSH策略提升产品粘度_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-600);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-600);">PUSH 策略提升产品粘度深度报告 &rarr;</span>
+        <span class="deep-link-sub">含粘度提升 4 维策略、动态变频机制、分生命周期召回文案库、千人千面时机算法、混合推送路由架构（FCM+APNs+WebSocket）、Duolingo/Playrix/Snapchat/Scopely 头部案例拆解、A/B 正交分层实验设计</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-3" style="margin-top:24px;">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>粘度提升</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">千人千面内容匹配：买量素材绑定 · 预装快速钩子 · 事件驱动唤醒 · 连续性中断补救。从"定时全员大喇叭"到"行为拐点精准触发"。</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>技术架构</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">Hybrid Push Routing：前台 WebSocket/MQTT 自建长连接 + 后台/被杀 FCM + APNs 双引擎。Presence Table 智能路由 + Deferred Permission Request 权限引导。</p>
+    </div>
+    <div class="glass-card accent-amber">
+      <div class="card-icon amber">&#9670;</div>
+      <h3>行业标杆</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">Duolingo 反向心理学 · Playrix 结构化时间激励 · Snapchat 火苗社交捆绑 · Scopely 实时仇恨唤醒。均以正交分层 A/B 测试驱动迭代。</p>
+    </div>
+  </div>
+
+  <!-- Push lifecycle table -->
+  <div class="table-wrap" style="margin-top:24px;">
+    <h4 style="padding:14px 16px 0;font-size:0.85rem;font-weight:600;color:var(--muted);">分生命周期 Push 策略矩阵</h4>
+    <table>
+      <thead>
+        <tr><th>用户阶段</th><th>核心目标</th><th>Push 频率</th><th>文案策略</th><th>成功案例</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge cyan">D0-D3 新手期</span></td>
+          <td>缩短 TTV + AHA 触发</td>
+          <td>1-2 条/天</td>
+          <td>情境驱动："你的第一场连消正在等你"</td>
+          <td>Playrix 首日 Push 提升引导完成率 37%</td>
+        </tr>
+        <tr>
+          <td><span class="badge magenta">D4-D14 习惯养成期</span></td>
+          <td>建立每日登录习惯</td>
+          <td>1 条/天</td>
+          <td>非对称补偿："我们给你预留了一份奖励"</td>
+          <td>Duolingo 连胜策略提升 D14 留存 22%</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">D15-D30 稳定期</span></td>
+          <td>防止疲劳与断裂</td>
+          <td>2-3 条/周</td>
+          <td>社交损失厌恶："你的好友已超越你"</td>
+          <td>Snapchat 火苗提醒降低 D30 流失 18%</td>
+        </tr>
+        <tr>
+          <td><span class="badge coral">D30+ 长线期</span></td>
+          <td>内容更新唤醒</td>
+          <td>1-2 条/周</td>
+          <td>情感共鸣："你已消除 10 万方块"</td>
+          <td>Clash Royale 赛季更新 Push 拉回 25% 老用户</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quote-box" style="margin-top:20px;border-left-color:var(--ivy-600);background:rgba(124,179,66,0.05);">
+    PUSH 的最高境界：在用户还没意识到自己想离开之前，就用一次精准的多巴胺补偿把他拉回心流区。
+  </div>
+</section>
+
+<!-- ══════════ 08. IAA MONETIZATION STRATEGY ═══════════ -->
+<section id="iaa">
+  <span class="section-label">09 &nbsp; IAA Monetization Strategy</span>
+  <h2>广告策略：<span class="accent-a">分群分时的精准压强</span></h2>
+  <p class="section-desc">
+    广告不应是"收费站"，而应设计成"补给站"。以长线留存拉高 LTV 为目标，按渠道来源、用户行为、设备性能三维度动态调整广告压强。
+  </p>
+
+  <a href="IAA广告策略分群分时精准压强_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-500);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-500);">IAA 广告策略：分群分时的精准压强深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 5 类用户×4 维变现矩阵、广告蜜月期设计、AHA 保护期策略、Waterfall+Bidding 分层、设备性能分级广告、动态压强调节引擎、长期 LTV vs 短期 ARPU 对比模型</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>用户分群</th>
+          <th>首秀时机</th>
+          <th>频率控制</th>
+          <th>瀑布流策略</th>
+          <th>变现哲学</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge cyan">自然搜索/榜单</span></td>
+          <td>前 3-5 关后或第二 Session</td>
+          <td>低频 · 保护高 LTV 潜质</td>
+          <td>高价层 Top Tier Bidding</td>
+          <td>温柔呵护 · 长线留存</td>
+        </tr>
+        <tr>
+          <td><span class="badge magenta">短视频/买量</span></td>
+          <td>AHA 爽点达成后触发</td>
+          <td>中频 · 与游戏节奏平衡</td>
+          <td>混合竞价 · 中高底价</td>
+          <td>精准高压 · 回收成本</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">信息流/预装</span></td>
+          <td>10 分钟+后</td>
+          <td>极低频 · 防直接卸载</td>
+          <td>保量填充 · 中低价</td>
+          <td>先建立兴趣 · 再变现</td>
+        </tr>
+        <tr>
+          <td><span class="badge coral">网赚/积分墙</span></td>
+          <td>前 30s 引导看激励视频</td>
+          <td>极高频（不设上限）</td>
+          <td>低价层 Backfill · 100% 填充</td>
+          <td>用户预期就是看广告</td>
+        </tr>
+        <tr>
+          <td><span class="badge green">好友分享/社交</span></td>
+          <td>第一 Session 无广告</td>
+          <td>低频 · 保护社交裂变</td>
+          <td>高价值层</td>
+          <td>社交体验优先</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2" style="margin-top:24px;">
+    <div class="glass-card accent-coral">
+      <h3>错误示范：统一高压策略</h3>
+      <div style="display:flex;gap:16px;margin-top:8px;">
+        <div><p style="font-weight:700;color:var(--coral);font-size:1.3rem;">-37%</p><p style="font-size:0.72rem;color:var(--muted-soft);">D1 留存</p></div>
+        <div><p style="font-weight:700;color:var(--coral);font-size:1.3rem;">-72%</p><p style="font-size:0.72rem;color:var(--muted-soft);">D7 留存</p></div>
+        <div><p style="font-weight:700;color:var(--coral);font-size:1.3rem;">-60%</p><p style="font-size:0.72rem;color:var(--muted-soft);">LTV 长期</p></div>
+      </div>
+      <p style="font-size:0.82rem;margin-top:8px;">对自然量用户采取和网赚用户一样的广告策略 → 短期 ARPU 提升 $0.25，但 D7 留存从 18% 暴跌至 5%。</p>
+    </div>
+    <div class="glass-card accent-green">
+      <h3>正确示范：差异化广告策略</h3>
+      <div style="display:flex;gap:16px;margin-top:8px;">
+        <div><p style="font-weight:700;color:var(--ivy-500);font-size:1.3rem;">45%</p><p style="font-size:0.72rem;color:var(--muted-soft);">D1 留存</p></div>
+        <div><p style="font-weight:700;color:var(--ivy-500);font-size:1.3rem;">18%</p><p style="font-size:0.72rem;color:var(--muted-soft);">D7 留存</p></div>
+        <div><p style="font-weight:700;color:var(--ivy-500);font-size:1.3rem;">$0.85+</p><p style="font-size:0.72rem;color:var(--muted-soft);">ARPU 稳定</p></div>
+      </div>
+      <p style="font-size:0.82rem;margin-top:8px;">自然量设置"新用户广告保护期"（2h 或前 5 关无插屏）+ 激励视频作为"救命稻草"出现 → 长线 LTV 持续走高。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 09. DEVICE PERFORMANCE TIERS ════════════ -->
+<section id="devices">
+  <span class="section-label">10 &nbsp; Device Performance Tiers</span>
+  <h2>设备性能：<span class="accent-g">6 档分级优化体系</span></h2>
+  <p class="section-desc">
+    美国 Android 用户 1.27 亿 vs 巴西 Android 用户 1.4 亿。市场呈现极端的"美国 M 型 vs 巴西金字塔型"分布。优化核心逻辑：高端保上限，低端守下线。
+  </p>
+
+  <a href="设备性能6档分级优化体系_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-500);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-500);">设备性能：6 档分级优化体系深度报告 &rarr;</span>
+        <span class="deep-link-sub">含美/巴 6 档用户全景数据、7 维度优化矩阵、引擎底层优化（Unity/Cocos）、运行时自适应系统、多任务场景防护、视觉感知设计、Device Tiering 架构方案</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="chart-row">
+    <div class="chart-box">
+      <h4>美国 Android 用户设备分档 (1.27 亿)</h4>
+      <canvas id="usDeviceChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h4>巴西 Android 用户设备分档 (1.4 亿)</h4>
+      <canvas id="brDeviceChart"></canvas>
+    </div>
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-col">
+      <h4><span class="dot us"></span> 美国市场特征</h4>
+      <div class="compare-bar"><span class="bar-label">高端+</span><div class="bar-track"><div class="bar-fill us" style="width:42%"></div></div><span class="bar-pct">42%</span></div>
+      <div class="compare-bar"><span class="bar-label">中端</span><div class="bar-track"><div class="bar-fill us" style="width:16%"></div></div><span class="bar-pct">16%</span></div>
+      <div class="compare-bar"><span class="bar-label">低端-</span><div class="bar-track"><div class="bar-fill us" style="width:42%"></div></div><span class="bar-pct">42%</span></div>
+      <p style="margin-top:12px;font-size:0.8rem;color:var(--muted-soft);">M 型分布 · iOS 占 60% · ARPU 高 · 合约机驱动高端</p>
+    </div>
+    <div class="compare-col">
+      <h4><span class="dot br"></span> 巴西市场特征</h4>
+      <div class="compare-bar"><span class="bar-label">高端+</span><div class="bar-track"><div class="bar-fill br" style="width:15%"></div></div><span class="bar-pct">15%</span></div>
+      <div class="compare-bar"><span class="bar-label">中端</span><div class="bar-track"><div class="bar-fill br" style="width:35%"></div></div><span class="bar-pct">35%</span></div>
+      <div class="compare-bar"><span class="bar-label">低端-</span><div class="bar-track"><div class="bar-fill br" style="width:50%"></div></div><span class="bar-pct">50%</span></div>
+      <p style="margin-top:12px;font-size:0.8rem;color:var(--muted-soft);">金字塔型 · Android 80% · eCPM 低 · 高进口关税驱动低端</p>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-top:32px;">
+    <table>
+      <thead>
+        <tr>
+          <th>优化维度</th>
+          <th><span class="badge coral">极低端 / 低端</span></th>
+          <th><span class="badge amber">中端 / 中低端</span></th>
+          <th><span class="badge green">高端 / 中高端</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600;">帧率目标</td>
+          <td>稳定 30 FPS</td>
+          <td>稳定 60 FPS</td>
+          <td>90-120 FPS</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">加载策略</td>
+          <td>分段加载 · 静态替代 3D · 极简包体</td>
+          <td>动态分辨率 · 按需缓存</td>
+          <td>预加载 · 视觉填补 · 交互式进度条</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">画质方案</td>
+          <td>2D 序列帧 · 移除实时阴影 · 扁平 UI</td>
+          <td>纹理压缩 ASTC · 动态降质</td>
+          <td>高帧率 · 抗锯齿 · 动态阴影 · 粒子特效</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">广告逻辑</td>
+          <td>先释放内存再播广告 · 静态补位</td>
+          <td>关卡结束前缓存 · 按需加载</td>
+          <td>后台静默预载高清 · 零延迟切换</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">AHA 触发</td>
+          <td>&lt;15s · 无字引导 · 反馈同步优先</td>
+          <td>15-60s · 标准流程</td>
+          <td>60-120s · 华丽转场 · Haptic 触觉反馈</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">包体策略</td>
+          <td>Lite 版 · 核心资源进游戏后异步下载</td>
+          <td>标准版 · 可选高清资源下载</td>
+          <td>完整版 · 4K 贴图 · 全量资源</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ 10. ENGINE-LEVEL OPTIMIZATION ═══════════ -->
+<section id="engine">
+  <span class="section-label">11 &nbsp; Engine-Level Optimization</span>
+  <h2>引擎底层优化：<span class="accent">Android / Cocos / Unity 官方建议</span></h2>
+  <p class="section-desc">
+    基于 Android Developers、Cocos Creator、Unity 三方官方文档与官方技术文章，整理面向 Android 休闲手游的底层优化方向与落地优先级。核心原则：先测量，再优化；高端拉表现，低端防崩溃。
+  </p>
+
+  <a href="Android游戏底层优化官方建议_Reasonix_20260602.html" class="deep-link-card" target="_blank">
+    <div class="deep-link-inner">
+      <div class="deep-link-icon" style="background:rgba(124,179,66,0.15);color:var(--ivy-600);">&#9670;</div>
+      <div class="deep-link-text">
+        <span class="deep-link-title" style="color:var(--ivy-600);">Android 游戏底层优化官方建议深度报告 &rarr;</span>
+        <span class="deep-link-sub">含 Android Developers 系统级 API（AGI/Perfetto/ADPF/Thermal/Memory Advice/Game Mode）、Cocos Creator 引擎优化（Swappy/合批/JSB/CRP）、Unity URP 管线优化、三方横向对照、8 步落地优先级、官方源链接</span>
+      </div>
+      <div class="deep-link-arrow">&nearr;</div>
+    </div>
+  </a>
+
+  <div class="grid-3" style="margin-top:24px;">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>Android 系统层</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">AGI / Perfetto / APT 性能分析 · ADPF / Thermal API 热管理 · Memory Advice 内存预警 · Game Mode API 用户偏好 · Swappy Frame Pacing 帧同步 · Vulkan 图形 API</p>
+    </div>
+    <div class="glass-card accent-green">
+      <div class="card-icon green">&#9670;</div>
+      <h3>Cocos Creator</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">Swappy 帧率稳定 · Vulkan/GLES 渲染后端选择 · 2D 合批规则与节点顺序 · Native Profiler 真机分析 · JSB 跨语言调用优化 · CRP 渲染管线裁剪 · 物理系统按需关闭</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>Unity</h3>
+      <p style="font-size:0.82rem;margin-top:8px;">optimizedFramePacing 帧同步 · URP 移动图形管线 · 纹理压缩 ASTC/ETC2 · Addressables 分步加载 · Mesh 导入裁剪 · Draw Call + Overdraw 控制 · 后处理与物理系统优化</p>
+    </div>
+  </div>
+
+  <!-- Engine comparison table -->
+  <div class="table-wrap" style="margin-top:24px;">
+    <h4 style="padding:14px 16px 0;font-size:0.85rem;font-weight:600;color:var(--muted);">三引擎横向对比 &amp; 落地优先级</h4>
+    <table>
+      <thead>
+        <tr><th>优化维度</th><th><span class="badge cyan">Android 原生</span></th><th><span class="badge green">Cocos Creator</span></th><th><span class="badge magenta">Unity</span></th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600;">帧率控制</td>
+          <td>Swappy / ADPF / Game Mode</td>
+          <td>Swappy Frame Pacing</td>
+          <td>optimizedFramePacing</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">渲染管线</td>
+          <td>Vulkan / Skia GPU</td>
+          <td>Vulkan / GLES 后端选择</td>
+          <td>URP 移动管线 · 2D Renderer</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">内存管理</td>
+          <td>Memory Advice API · 进程优先级</td>
+          <td>纹理压缩 · 合批优化</td>
+          <td>Addressables 分步加载 · AssetBundle</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">热管理</td>
+          <td>Thermal API 节流回调</td>
+          <td>Native Profiler 真机检测</td>
+          <td>Profiler 帧率监测</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;">广告兼容</td>
+          <td>WebView 优化 · 进程隔离</td>
+          <td>JSB 桥接 · 预加载素材</td>
+          <td>后台静默预载 · 零延迟切换</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="quote-box" style="margin-top:20px;border-left-color:var(--ivy-600);background:rgba(124,179,66,0.05);">
+    对 IAA 休闲手游来说，底层优化的第一目标不是"画面最华丽"，而是"首局能顺畅开始、广告能稳定播放、低端机不被系统杀进程"。
+  </div>
+</section>
+
+<!-- ══════════ 11. IMPLEMENTATION ROADMAP ══════════════ -->
+<section id="roadmap">
+  <span class="section-label">12 &nbsp; Implementation Roadmap</span>
+  <h2>落地路线图：<span class="accent">从 0 到 1 的 4 阶段推进</span></h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>阶段</th><th>时间</th><th>核心任务</th><th>关键交付</th><th>预期效果</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge cyan">Phase 1</span></td>
+          <td>W1-2</td>
+          <td>渠道识别基建</td>
+          <td>MMP SDK 集成 · Channel Tag 系统 · 3-5s 硬超时 · 本地持久化</td>
+          <td>识别覆盖 95%+ 用户来源</td>
+        </tr>
+        <tr>
+          <td><span class="badge magenta">Phase 2</span></td>
+          <td>W3-4</td>
+          <td>FTUE 分流 + AHA 优化</td>
+          <td>7 渠道差异化引导分支 · 低端/高端双轨 AHA · 黄金 3 步走</td>
+          <td>D1 留存提升 15-25%</td>
+        </tr>
+        <tr>
+          <td><span class="badge amber">Phase 3</span></td>
+          <td>W5-8</td>
+          <td>流失预警 + 实时挽回</td>
+          <td>行为异变监测 · 动态难度下调 · 补签/护盾系统 · Push 策略</td>
+          <td>D7 留存提升 10-20%</td>
+        </tr>
+        <tr>
+          <td><span class="badge green">Phase 4</span></td>
+          <td>W9-12</td>
+          <td>广告分群 + 设备分级</td>
+          <td>6 档设备性能画像 · 差异化广告压强 · Waterfall 分层 · 引擎级优化</td>
+          <td>ARPU +15% · 崩溃率 -50%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2" style="margin-top:32px;">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3 style="color:var(--ivy-600);">🏁 关键里程碑</h3>
+      <ul class="insight-list">
+        <li><strong>Week 2:</strong> 渠道归因覆盖 95%+，全量用户可识别来源</li>
+        <li><strong>Week 4:</strong> D1 留存提升 15-25%，FTUE 差异化分流跑通</li>
+        <li><strong>Week 8:</strong> D7 留存提升 10-20%，流失预警 + 实时挽回闭环上线</li>
+        <li><strong>Week 12:</strong> ARPU +15%，崩溃率 -50%，分群分时广告引擎交付</li>
+      </ul>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3 style="color:var(--violet);">✅ 验收标准</h3>
+      <ul class="insight-list">
+        <li>每个 Phase 交付物需通过 A/B 测试验证（p &lt; 0.05）</li>
+        <li>无用户感知的性能回退（帧率/崩溃率不得劣化）</li>
+        <li>所有策略模块通过正交分层实验可独立评估贡献</li>
+        <li>数据埋点覆盖率 100%，异常监控告警就绪</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="site-footer">
+  <p class="footer-links">
+    <a href="index.html">首页</a>
+    <span>·</span>
+    <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">全案报告</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html">PLTV 深度</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html">PLTV 结构化</a>
+    <span>·</span>
+    <a href="IAA游戏PLTV预测验证校准_20260615.html">PLTV 校准</a>
+  </p>
+  <p class="footer-brand"><span class="hosea-contact" tabindex="0" title="WECHAT:44848585
+EMAIL:HEHANQING@IVYMOBILE.COM" aria-label="BY IVYMOBILE HOSEA contact: WECHAT 44848585, EMAIL HEHANQING@IVYMOBILE.COM">BY IVYMOBILE HOSEA<span class="contact-popover" role="tooltip">WECHAT:44848585<br>EMAIL:HEHANQING@IVYMOBILE.COM</span></span></p>
+</footer>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script>
+// ── Chart.js Global Config ──
+Chart.defaults.color = '#78716c';
+Chart.defaults.borderColor = 'rgba(124,179,66,0.16)';
+Chart.defaults.font.family = "'Outfit','Noto Sans SC',sans-serif";
+Chart.defaults.font.size = 11;
+
+// ── FTUE Funnel ──
+new Chart(document.getElementById('ftueFunnel'), {
+  type: 'bar',
+  data: {
+    labels: ['安装', '完成引导', '触发AHA', '首关通过', 'D1 回访', 'D7 留存'],
+    datasets: [{
+      label: '通用 FTUE',
+      data: [100, 82, 55, 42, 28, 12],
+      backgroundColor: 'rgba(99,80,153,0.25)',
+      borderColor: '#635099',
+      borderWidth: 1,
+      borderRadius: 4
+    }, {
+      label: '差异化 FTUE',
+      data: [100, 88, 72, 62, 45, 22],
+      backgroundColor: 'rgba(124,179,66,0.25)',
+      borderColor: '#689f38',
+      borderWidth: 1,
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { labels: { usePointStyle: true, pointStyleWidth: 8 } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, title: { display: true, text: '用户占比 %' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── US Device Chart ──
+new Chart(document.getElementById('usDeviceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['高端 28%', '中高端 14%', '中端 16%', '中低端 22%', '低端 15%', '极低端 5%'],
+    datasets: [{
+      data: [28, 14, 16, 22, 15, 5],
+      backgroundColor: [
+        '#689f38', '#00b8d4', '#00838f',
+        '#635099', '#c51162', '#a7443e'
+      ],
+      borderColor: '#f8faf7',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 10 } }
+      }
+    }
+  }
+});
+
+// ── BR Device Chart ──
+new Chart(document.getElementById('brDeviceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['高端 6%', '中高端 9%', '中端 12%', '中低端 23%', '低端 35%', '极低端 15%'],
+    datasets: [{
+      data: [6, 9, 12, 23, 35, 15],
+      backgroundColor: [
+        '#7cb342', '#00c853', '#69f0ae',
+        '#a76516', '#ff6d00', '#a7443e'
+      ],
+      borderColor: '#f8faf7',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { padding: 16, usePointStyle: true, pointStyleWidth: 8, font: { size: 10 } }
+      }
+    }
+  }
+});
+
+// ── Churn Timeline Chart ──
+new Chart(document.getElementById('churnChart'), {
+  type: 'line',
+  data: {
+    labels: ['D0', 'D1', 'D3', 'D5', 'D7', 'D14', 'D21', 'D30', 'D60', 'D90', 'D180'],
+    datasets: [{
+      label: '无干预自然留存',
+      data: [100, 32, 18, 13, 10, 6, 4.5, 3.5, 2.2, 1.6, 0.8],
+      borderColor: '#a7443e',
+      backgroundColor: 'rgba(167,68,62,0.1)',
+      borderWidth: 2,
+      tension: 0.4,
+      pointRadius: 0,
+      fill: true
+    }, {
+      label: '差异化留存策略',
+      data: [100, 48, 32, 24, 20, 14, 11, 9, 6.5, 5, 3.2],
+      borderColor: '#689f38',
+      backgroundColor: 'rgba(124,179,66,0.08)',
+      borderWidth: 2,
+      tension: 0.4,
+      pointRadius: 0,
+      fill: true
+    }, {
+      label: '预警 + 实时挽回',
+      data: [100, 52, 38, 30, 26, 20, 17, 15, 12, 10, 7.5],
+      borderColor: '#7cb342',
+      backgroundColor: 'rgba(124,179,66,0.06)',
+      borderWidth: 2,
+      tension: 0.4,
+      pointRadius: 0,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { usePointStyle: true, pointStyleWidth: 8 } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, title: { display: true, text: '留存率 %' }, min: 0 }
+    },
+    interaction: { intersect: false, mode: 'index' }
+  }
+});
+
+// ── Daily Challenge Chart ──
+new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['中断2天+', '耗时 > 2x均值', '重试 > 3次', '月末领奖后', '进度 < 20%', '完全跳过'],
+    datasets: [{
+      label: '流失风险指数',
+      data: [85, 72, 68, 55, 48, 35],
+      backgroundColor: [
+        'rgba(167,68,62,0.6)',
+        'rgba(167,68,62,0.5)',
+        'rgba(167,101,22,0.5)',
+        'rgba(167,101,22,0.4)',
+        'rgba(124,179,66,0.4)',
+        'rgba(124,179,66,0.3)'
+      ],
+      borderColor: [
+        '#a7443e','#a7443e','#a76516','#a76516','#689f38','#689f38'
+      ],
+      borderWidth: 1,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, title: { display: true, text: '流失风险指数 (0-100)' }, max: 100 },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Accordion Toggle ──
+document.querySelectorAll('.accordion-header').forEach(header => {
+  header.addEventListener('click', () => {
+    header.parentElement.classList.toggle('open');
+  });
+});
+
+// ── Intersection Observer for animate-in ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.animationPlayState = 'running';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.animate-in').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
