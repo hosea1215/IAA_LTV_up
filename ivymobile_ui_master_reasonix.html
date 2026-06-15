@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IVYMOBILE · UI Master Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Outfit', 'system-ui', 'sans-serif'] },
+        colors: {
+          ivy:    { 50:'#f6faf3', 100:'#e8f5e9', 200:'#c8e6c9', 300:'#a5d6a7', 400:'#81c784', 500:'#7cb342', 600:'#689f38', 700:'#558b2f', 800:'#33691e' },
+          warm:   { 50:'#fafaf9', 100:'#f5f5f4', 150:'#efefed', 200:'#e7e5e4', 300:'#d6d3d1', 500:'#78716c', 700:'#44403c', 800:'#292524' }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --ivy-50: #f6faf3; --ivy-100: #e8f5e9; --ivy-200: #c8e6c9;
+    --ivy-300: #a5d6a7; --ivy-400: #81c784; --ivy-500: #7cb342;
+    --ivy-600: #689f38; --ivy-700: #558b2f; --ivy-800: #33691e;
+    --warm-50: #fafaf9; --warm-800: #292524; --warm-700: #44403c; --warm-500: #78716c;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: #f8faf7; font-feature-settings: 'cv02','cv03','cv04','cv11'; }
+
+  /* ── Scroll reveal ── */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Custom scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f8faf7; }
+  ::-webkit-scrollbar-thumb { background: #c8e6c9; border-radius: 3px; }
+
+  /* ── Focus ring ── */
+  *:focus-visible { outline: 2px solid #7cb342; outline-offset: 2px; border-radius: 4px; }
+
+  /* ── Skeleton animation ── */
+  @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: calc(200px + 100%) 0; } }
+  .skeleton { background: linear-gradient(90deg, #e8f5e9 25%, #c8e6c9 50%, #e8f5e9 75%); background-size: 200px 100%; animation: shimmer 1.5s infinite; border-radius: 6px; }
+
+  /* ── Toggle switch ── */
+  .toggle-checkbox:checked ~ .toggle-dot { transform: translateX(100%); }
+  .toggle-checkbox:checked ~ .toggle-bg { background-color: #7cb342; }
+
+  /* ── Tooltip ── */
+  .tooltip { position: relative; }
+  .tooltip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #292524; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .tooltip:hover::after { opacity: 1; }
+
+  /* ── Modal overlay ── */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.active { display: flex; }
+  .modal-content { background: #fff; border-radius: 16px; padding: 32px; max-width: 480px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+
+  /* ── Sidebar ── */
+  .sidebar { position: sticky; top: 88px; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .sidebar a { display: block; padding: 6px 14px; border-radius: 6px; font-size: 13px; color: #78716c; transition: all 0.2s; border-left: 2px solid transparent; }
+  .sidebar a:hover, .sidebar a.active { color: #7cb342; background: #e8f5e9; border-left-color: #7cb342; }
+</style>
+</head>
+<body class="font-sans text-warm-800 antialiased">
+
+<!-- ════════════ SVG DEFS ════════════ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <defs>
+    <g id="ivy-leaf"><path d="M12 2c-3 3-5 7-4 11 1 2 3 3 4 3s3-1 4-3c1-4-1-8-4-11z" fill="#7cb342" opacity="0.8"/><path d="M12 3v11" stroke="#558b2f" stroke-width="0.5" opacity="0.4"/></g>
+    <g id="ivy-cluster"><use href="#ivy-leaf" x="0" y="0" transform="rotate(-15 12 12) scale(0.7)"/><use href="#ivy-leaf" x="8" y="4" transform="rotate(20 12 12) scale(0.5)"/><use href="#ivy-leaf" x="-4" y="6" transform="rotate(-30 12 12) scale(0.55)"/></g>
+    <g id="vine-h"><path d="M0 12 Q80 2 160 14 T320 12 T480 14 T640 12 T800 14 T960 12 T1120 14 T1280 12" fill="none" stroke="#c8e6c9" stroke-width="1" opacity="0.6"/><use href="#ivy-cluster" x="60" y="-3"/><use href="#ivy-cluster" x="260" y="-2"/><use href="#ivy-cluster" x="460" y="-5"/><use href="#ivy-cluster" x="660" y="-1"/><use href="#ivy-cluster" x="860" y="-4"/><use href="#ivy-cluster" x="1060" y="-2"/><use href="#ivy-cluster" x="1220" y="-3"/></g>
+  </defs>
+</svg>
+
+<!-- ════════════ TOP NAV ════════════ -->
+<nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-ivy-100">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <svg width="28" height="28" viewBox="0 0 28 28"><use href="#ivy-cluster" x="0" y="0"/></svg>
+      <span class="font-semibold text-lg tracking-tight"><span class="text-ivy-600 font-semibold">IVYMOBILE</span> <span class="text-ivy-500 font-normal">UI Master</span></span>
+    </div>
+    <div class="hidden lg:flex items-center gap-6 text-sm text-warm-500">
+      <a href="#colors" class="hover:text-ivy-600 transition-colors">Colors</a>
+      <a href="#typography" class="hover:text-ivy-600 transition-colors">Typography</a>
+      <a href="#buttons" class="hover:text-ivy-600 transition-colors">Buttons</a>
+      <a href="#forms" class="hover:text-ivy-600 transition-colors">Forms</a>
+      <a href="#cards" class="hover:text-ivy-600 transition-colors">Cards</a>
+      <a href="#tables" class="hover:text-ivy-600 transition-colors">Tables</a>
+      <a href="#components" class="hover:text-ivy-600 transition-colors">Components</a>
+      <span class="px-3 py-1.5 bg-ivy-100 text-ivy-700 rounded-full text-xs font-medium">v1.0</span>
+    </div>
+    <!-- Mobile menu button -->
+    <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg hover:bg-ivy-50" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#44403c" stroke-width="2"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-ivy-100 bg-white px-6 py-3 space-y-1">
+    <a href="#colors" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Colors</a>
+    <a href="#typography" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Typography</a>
+    <a href="#buttons" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Buttons</a>
+    <a href="#forms" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Forms</a>
+    <a href="#cards" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Cards</a>
+    <a href="#tables" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Tables</a>
+    <a href="#components" class="block py-2 text-sm text-warm-500 hover:text-ivy-600">Components</a>
+  </div>
+</nav>
+
+<!-- ════════════ HERO ════════════ -->
+<header class="min-h-[50dvh] flex items-center bg-white relative overflow-hidden">
+  <div class="absolute top-0 left-0 w-40 h-40 opacity-8 pointer-events-none">
+    <svg viewBox="0 0 160 160" class="w-full h-full"><path d="M0 0 Q50 8 70 35 Q90 60 120 70" fill="none" stroke="#7cb342" stroke-width="2" opacity="0.3"/><use href="#ivy-cluster" x="40" y="15" transform="scale(1.1)"/><use href="#ivy-cluster" x="80" y="45" transform="scale(0.9)"/><use href="#ivy-cluster" x="110" y="60" transform="scale(1.0)"/></svg>
+  </div>
+  <div class="max-w-3xl mx-auto px-6 text-center relative z-10 py-20">
+    <div class="flex justify-center mb-4"><svg width="120" height="28" viewBox="0 0 120 28"><use href="#vine-h" x="0" y="0"/></svg></div>
+    <h1 class="text-4xl md:text-5xl font-light tracking-tight text-warm-800 leading-tight"><span class="font-semibold text-ivy-600">IVYMOBILE</span> <span class="font-medium text-ivy-600">Design System</span></h1>
+    <p class="mt-4 text-warm-500 text-lg max-w-xl mx-auto leading-relaxed">A comprehensive UI component library with botanical accents, clean typography, and organic ivy motifs. Use this as your master reference for all HTML reports.</p>
+    <div class="flex justify-center gap-3 mt-8">
+      <span class="px-4 py-2 bg-ivy-50 text-ivy-700 rounded-full text-sm">Outfit Font</span>
+      <span class="px-4 py-2 bg-ivy-50 text-ivy-700 rounded-full text-sm">52+ Components</span>
+      <span class="px-4 py-2 bg-ivy-50 text-ivy-700 rounded-full text-sm">Responsive</span>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════ MAIN CONTENT ════════════ -->
+<div class="max-w-7xl mx-auto px-6 py-12">
+  <div class="flex gap-10">
+    <!-- Sidebar (desktop) -->
+    <aside class="hidden xl:block w-52 flex-shrink-0 sidebar">
+      <p class="text-xs font-semibold text-warm-500 uppercase tracking-wider mb-3 px-3">Sections</p>
+      <a href="#colors">Color Palette</a>
+      <a href="#typography">Typography</a>
+      <a href="#buttons">Buttons</a>
+      <a href="#forms">Form Elements</a>
+      <a href="#datetime">Date &amp; Time</a>
+      <a href="#interactive">Interactive</a>
+      <a href="#layout">Layout</a>
+      <a href="#special">Special</a>
+      <a href="#cards">Cards</a>
+      <a href="#tables">Data Tables</a>
+      <a href="#nav-components">Navigation</a>
+      <a href="#alerts">Alerts &amp; Badges</a>
+      <a href="#progress">Progress &amp; Stats</a>
+      <a href="#accordion">Accordion</a>
+      <a href="#modal">Modal</a>
+      <a href="#empty-state">Empty State</a>
+      <a href="#skeleton">Skeleton Loaders</a>
+      <a href="#avatars">Avatars</a>
+      <a href="#upload">File Upload</a>
+      <a href="#dividers">Dividers</a>
+    </aside>
+
+    <!-- Main content area -->
+    <main class="flex-1 min-w-0 space-y-20">
+
+      <!-- ════════════ COLOR PALETTE ════════════ -->
+      <section id="colors" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#7cb342" opacity="0.3"/><circle cx="10" cy="10" r="4" fill="#7cb342"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Color Palette</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#f6faf3"></div><p class="text-xs font-medium text-warm-800">ivy-50</p><p class="text-xs text-warm-500">#f6faf3</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#e8f5e9"></div><p class="text-xs font-medium text-warm-800">ivy-100</p><p class="text-xs text-warm-500">#e8f5e9</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#c8e6c9"></div><p class="text-xs font-medium text-warm-800">ivy-200</p><p class="text-xs text-warm-500">#c8e6c9</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#a5d6a7"></div><p class="text-xs font-medium text-warm-800">ivy-300</p><p class="text-xs text-warm-500">#a5d6a7</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-200"><div class="h-12 rounded-lg mb-2" style="background:#7cb342"></div><p class="text-xs font-medium text-white bg-ivy-500 px-2 py-0.5 rounded">ivy-500</p><p class="text-xs text-warm-500">#7cb342 · accent</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#689f38"></div><p class="text-xs font-medium text-white bg-ivy-600 px-2 py-0.5 rounded">ivy-600</p><p class="text-xs text-warm-500">#689f38</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#558b2f"></div><p class="text-xs font-medium text-white bg-ivy-700 px-2 py-0.5 rounded">ivy-700</p><p class="text-xs text-warm-500">#558b2f</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-ivy-100"><div class="h-12 rounded-lg mb-2" style="background:#33691e"></div><p class="text-xs font-medium text-white bg-ivy-800 px-2 py-0.5 rounded">ivy-800</p><p class="text-xs text-warm-500">#33691e</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-warm-200"><div class="h-12 rounded-lg mb-2" style="background:#fafaf9"></div><p class="text-xs font-medium text-warm-800">warm-50</p><p class="text-xs text-warm-500">#fafaf9</p></div>
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-warm-200"><div class="h-12 rounded-lg mb-2" style="background:#f8faf7;border:1px solid #e8f5e9"></div><p class="text-xs font-medium text-warm-800">page bg</p><p class="text-xs text-warm-500">#f8faf7</p></div>
+        </div>
+      </section>
+
+      <!-- Vine Divider -->
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ TYPOGRAPHY ════════════ -->
+      <section id="typography" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="5" width="14" height="3" rx="1" fill="#7cb342" opacity="0.6"/><rect x="3" y="10" width="10" height="2" rx="1" fill="#7cb342" opacity="0.4"/><rect x="3" y="14" width="8" height="2" rx="1" fill="#7cb342" opacity="0.3"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Typography</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-8 space-y-6">
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Heading 1 / Display</p><h1 class="text-4xl md:text-5xl font-light tracking-tight">The quick brown fox</h1></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Heading 2</p><h2 class="text-3xl font-normal tracking-tight">Jumps over the lazy dog</h2></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Heading 3</p><h3 class="text-2xl font-medium">Pack my box with five dozen liquor jugs</h3></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Heading 4</p><h4 class="text-xl font-medium">How vexingly quick daft zebras jump</h4></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Body / Paragraph</p><p class="text-base text-warm-700 leading-relaxed max-w-2xl">This is body text set in Outfit at 16px with a line-height of 1.625. It is designed for comfortable reading across all devices. The warm gray tone ensures legibility without harsh contrast.</p></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Lead / Large</p><p class="text-lg text-warm-600 leading-relaxed">A lead paragraph used to introduce sections with slightly larger text and lighter color weight.</p></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Small / Caption</p><p class="text-sm text-warm-500">Small caption text for metadata, timestamps, and secondary information.</p></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Muted / Disabled</p><p class="text-base text-warm-300">This text appears muted or disabled, typically for placeholder content.</p></div>
+          <div><p class="text-xs text-warm-500 uppercase tracking-wider mb-1">Inline Code</p><code class="px-2 py-1 bg-ivy-50 text-ivy-700 rounded text-sm font-mono">const ivy = 'clean';</code></div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ BUTTONS ════════════ -->
+      <section id="buttons" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="6" width="14" height="8" rx="4" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Buttons</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-8 space-y-8">
+          <!-- Variants -->
+          <div>
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Variants</p>
+            <div class="flex flex-wrap gap-3">
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm hover:bg-ivy-600 active:scale-[0.98] transition-all">Primary</button>
+              <button class="px-5 py-2.5 bg-ivy-100 text-ivy-700 rounded-lg font-medium text-sm hover:bg-ivy-200 active:scale-[0.98] transition-all">Secondary</button>
+              <button class="px-5 py-2.5 bg-white text-warm-700 rounded-lg font-medium text-sm border border-warm-200 hover:bg-ivy-50 hover:border-ivy-200 active:scale-[0.98] transition-all">Outline</button>
+              <button class="px-5 py-2.5 text-warm-500 rounded-lg font-medium text-sm hover:bg-ivy-50 hover:text-ivy-600 active:scale-[0.98] transition-all">Ghost</button>
+              <button class="px-5 py-2.5 bg-red-50 text-red-600 rounded-lg font-medium text-sm hover:bg-red-100 active:scale-[0.98] transition-all">Danger</button>
+              <button class="px-5 py-2.5 bg-warm-800 text-white rounded-lg font-medium text-sm hover:bg-black active:scale-[0.98] transition-all">Dark</button>
+            </div>
+          </div>
+          <!-- Sizes -->
+          <div>
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Sizes</p>
+            <div class="flex flex-wrap items-end gap-3">
+              <button class="px-3 py-1.5 bg-ivy-500 text-white rounded-md font-medium text-xs hover:bg-ivy-600 active:scale-[0.98] transition-all">Small</button>
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm hover:bg-ivy-600 active:scale-[0.98] transition-all">Medium (Default)</button>
+              <button class="px-7 py-3.5 bg-ivy-500 text-white rounded-xl font-medium text-base hover:bg-ivy-600 active:scale-[0.98] transition-all">Large</button>
+            </div>
+          </div>
+          <!-- States -->
+          <div>
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">States</p>
+            <div class="flex flex-wrap gap-3">
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm">Default</button>
+              <button class="px-5 py-2.5 bg-ivy-600 text-white rounded-lg font-medium text-sm">Hover</button>
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm opacity-60 cursor-not-allowed" disabled>Disabled</button>
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm flex items-center gap-2">
+                <svg class="animate-spin" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="white" stroke-width="2" opacity="0.3"/><path d="M12 7a5 5 0 0 0-5-5" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                Loading
+              </button>
+            </div>
+          </div>
+          <!-- With icons -->
+          <div>
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">With Icons</p>
+            <div class="flex flex-wrap gap-3">
+              <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-ivy-600 active:scale-[0.98] transition-all">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M8 3l5 5-5 5"/></svg> Get Started
+              </button>
+              <button class="px-5 py-2.5 bg-white text-warm-700 rounded-lg font-medium text-sm border border-warm-200 flex items-center gap-2 hover:bg-ivy-50 active:scale-[0.98] transition-all">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12V4l7 4-7 4z"/></svg> Watch Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ FORM ELEMENTS ════════════ -->
+      <section id="forms" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M6 9h8M6 13h5" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Form Elements</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Text Inputs -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-4">
+            <p class="text-sm font-medium text-warm-700">Text Inputs</p>
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Full Name <span class="text-red-400">*</span></label>
+              <input type="text" placeholder="Enter your name" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all placeholder:text-warm-300">
+            </div>
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Email Address</label>
+              <input type="email" placeholder="you@example.com" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all placeholder:text-warm-300">
+              <p class="text-xs text-warm-500 mt-1">We'll never share your email.</p>
+            </div>
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">With Error</label>
+              <input type="text" value="invalid" class="w-full px-4 py-2.5 border border-red-300 rounded-lg text-sm outline-none bg-red-50/30">
+              <p class="text-xs text-red-500 mt-1">Please enter a valid value.</p>
+            </div>
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Disabled</label>
+              <input type="text" value="Cannot edit" disabled class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm bg-ivy-50 text-warm-400 cursor-not-allowed">
+            </div>
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Search</label>
+              <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-warm-300" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+                <input type="text" placeholder="Search anything..." class="w-full pl-10 pr-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all placeholder:text-warm-300">
+              </div>
+            </div>
+          </div>
+
+          <!-- Select, Checkbox, Radio, Toggle, Textarea -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-4">
+            <p class="text-sm font-medium text-warm-700">Select, Checkbox, Radio &amp; Toggle</p>
+            <!-- Select -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Country / Region</label>
+              <select class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm bg-white focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all appearance-none" style="background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 12 12%22%3E%3Cpath d=%22M3 5l3 3 3-3%22 fill=%22none%22 stroke=%22%2378716c%22 stroke-width=%221.5%22/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 12px center">
+                <option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option>
+              </select>
+            </div>
+            <!-- Multi-select style -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Multi Select</label>
+              <select multiple class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm bg-white focus:border-ivy-400 outline-none transition-all h-28">
+                <option>App Campaigns (AC)</option><option>Search Ads</option><option>Display Ads</option><option>YouTube Ads</option><option>Discovery Ads</option>
+              </select>
+            </div>
+            <!-- Checkboxes -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-2">Checkboxes</label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" checked class="w-4 h-4 rounded border-warm-300 text-ivy-500 focus:ring-ivy-300 accent-ivy-500"><span class="text-sm text-warm-700">Firebase conversion tracking</span></label>
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-warm-300 text-ivy-500 focus:ring-ivy-300 accent-ivy-500"><span class="text-sm text-warm-700">AppsFlyer attribution</span></label>
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" checked disabled class="w-4 h-4 rounded border-warm-300 opacity-50 cursor-not-allowed"><span class="text-sm text-warm-400">Google Analytics (disabled)</span></label>
+              </div>
+            </div>
+            <!-- Radio -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-2">Radio Group</label>
+              <div class="space-y-2">
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="ac-mode" checked class="w-4 h-4 text-ivy-500 focus:ring-ivy-300 accent-ivy-500"><span class="text-sm text-warm-700">AC 2.5 - In-App Actions</span></label>
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="ac-mode" class="w-4 h-4 text-ivy-500 focus:ring-ivy-300 accent-ivy-500"><span class="text-sm text-warm-700">AC 3.0 - tROAS (ARO)</span></label>
+                <label class="flex items-center gap-2.5 cursor-pointer"><input type="radio" name="ac-mode" class="w-4 h-4 text-ivy-500 focus:ring-ivy-300 accent-ivy-500"><span class="text-sm text-warm-700">AC 1.0 - Install Volume</span></label>
+              </div>
+            </div>
+            <!-- Toggle -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-2">Toggle Switch</label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <div class="relative">
+                  <input type="checkbox" class="toggle-checkbox sr-only" checked>
+                  <div class="toggle-bg w-10 h-6 bg-ivy-500 rounded-full transition-colors"></div>
+                  <div class="toggle-dot absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"></div>
+                </div>
+                <span class="text-sm text-warm-700">Enable notifications</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer mt-3">
+                <div class="relative">
+                  <input type="checkbox" class="toggle-checkbox sr-only">
+                  <div class="toggle-bg w-10 h-6 bg-warm-200 rounded-full transition-colors"></div>
+                  <div class="toggle-dot absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"></div>
+                </div>
+                <span class="text-sm text-warm-500">Auto-optimize bids</span>
+              </label>
+            </div>
+            <!-- Textarea -->
+            <div>
+              <label class="block text-sm text-warm-700 mb-1.5">Description / Notes</label>
+              <textarea rows="3" placeholder="Write your notes here..." class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all resize-none placeholder:text-warm-300"></textarea>
+              <p class="text-xs text-warm-500 mt-1 text-right">0 / 500 characters</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ DATE & TIME PICKERS ════════════ -->
+      <section id="datetime" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="15" rx="2" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M2 8h16M6 1v4M14 1v4" stroke="#7cb342" stroke-width="1.5" fill="none"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Date &amp; Time Pickers</h2>
+        </div>
+        <p class="text-sm text-warm-500 mb-8">Native HTML date/time inputs with custom IVYMOBILE styling, plus a pure CSS calendar widget.</p>
+
+        <!-- Row: Native inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <!-- Date -->
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Date Picker</label>
+            <input type="date" value="2026-06-09" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+          </div>
+          <!-- Time -->
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Time Picker</label>
+            <input type="time" value="15:30" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+          </div>
+          <!-- DateTime Local -->
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Date &amp; Time</label>
+            <input type="datetime-local" value="2026-06-09T15:30" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+          </div>
+        </div>
+
+        <!-- Row: Month, Week, Range -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Month Picker</label>
+            <input type="month" value="2026-06" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+          </div>
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Week Picker</label>
+            <input type="week" value="2026-W24" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+          </div>
+          <div>
+            <label class="block text-sm text-warm-700 mb-1.5">Date Range (Start - End)</label>
+            <div class="flex items-center gap-2">
+              <input type="date" value="2026-06-01" class="flex-1 px-3 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+              <span class="text-warm-300 text-sm">to</span>
+              <input type="date" value="2026-06-30" class="flex-1 px-3 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all text-warm-700"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom CSS Calendar Widget -->
+        <div class="bg-white border border-warm-200 rounded-xl p-6 max-w-sm">
+          <p class="text-xs text-warm-500 uppercase tracking-wider mb-3">Custom Calendar Widget (CSS Only)</p>
+          <div class="flex items-center justify-between mb-4">
+            <button class="w-8 h-8 rounded-lg hover:bg-ivy-50 flex items-center justify-center text-warm-400 hover:text-ivy-600 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            </button>
+            <span class="text-sm font-medium text-warm-700">June 2026</span>
+            <button class="w-8 h-8 rounded-lg hover:bg-ivy-50 flex items-center justify-center text-warm-400 hover:text-ivy-600 transition-colors">
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+            </button>
+          </div>
+          <!-- Day-of-week header -->
+          <div class="grid grid-cols-7 gap-1 mb-2">
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Mo</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Tu</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">We</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Th</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Fr</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Sa</span>
+            <span class="text-xs text-warm-400 text-center font-medium py-1">Su</span>
+          </div>
+          <!-- Calendar grid -->
+          <div class="grid grid-cols-7 gap-1">
+            <span class="text-sm text-warm-300 text-center py-2">1</span>
+            <span class="text-sm text-warm-300 text-center py-2">2</span>
+            <span class="text-sm text-warm-300 text-center py-2">3</span>
+            <span class="text-sm text-warm-300 text-center py-2">4</span>
+            <span class="text-sm text-warm-300 text-center py-2">5</span>
+            <span class="text-sm text-warm-300 text-center py-2">6</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">7</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">8</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg bg-ivy-100 text-ivy-700 font-medium cursor-pointer ring-1 ring-ivy-300">9</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">10</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">11</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">12</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">13</span>
+            <span class="text-sm text-warm-500 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">14</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">15</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">16</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">17</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">18</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">19</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">20</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">21</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">22</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">23</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">24</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">25</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">26</span>
+            <span class="text-sm text-warm-500 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">27</span>
+            <span class="text-sm text-warm-500 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">28</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">29</span>
+            <span class="text-sm text-warm-700 text-center py-2 rounded-lg hover:bg-ivy-50 cursor-pointer transition-colors">30</span>
+            <span class="text-sm text-warm-300 text-center py-2">1</span>
+            <span class="text-sm text-warm-300 text-center py-2">2</span>
+            <span class="text-sm text-warm-300 text-center py-2">3</span>
+            <span class="text-sm text-warm-300 text-center py-2">4</span>
+            <span class="text-sm text-warm-300 text-center py-2">5</span>
+          </div>
+          <!-- Today button -->
+          <div class="mt-4 flex items-center justify-between pt-3 border-t border-warm-100">
+            <span class="text-xs text-warm-500">Selected: <strong class="text-ivy-600">Jun 9, 2026</strong></span>
+            <button class="px-3 py-1.5 text-xs font-medium bg-ivy-500 text-white rounded-lg hover:bg-ivy-600 transition-colors">Today</button>
+          </div>
+        </div>
+
+        <!-- Inline variant: compact date selector -->
+        <div class="mt-8">
+          <p class="text-xs text-warm-500 uppercase tracking-wider mb-3">Inline Preset Selector</p>
+          <div class="flex flex-wrap gap-2">
+            <button class="px-4 py-2 bg-ivy-500 text-white text-sm rounded-lg font-medium transition-colors">Today</button>
+            <button class="px-4 py-2 bg-white border border-warm-200 text-warm-700 text-sm rounded-lg hover:border-ivy-300 hover:bg-ivy-50 transition-all">Yesterday</button>
+            <button class="px-4 py-2 bg-white border border-warm-200 text-warm-700 text-sm rounded-lg hover:border-ivy-300 hover:bg-ivy-50 transition-all">Last 7 Days</button>
+            <button class="px-4 py-2 bg-white border border-warm-200 text-warm-700 text-sm rounded-lg hover:border-ivy-300 hover:bg-ivy-50 transition-all">Last 30 Days</button>
+            <button class="px-4 py-2 bg-white border border-warm-200 text-warm-700 text-sm rounded-lg hover:border-ivy-300 hover:bg-ivy-50 transition-all">This Month</button>
+            <button class="px-4 py-2 bg-white border border-warm-200 text-warm-700 text-sm rounded-lg hover:border-ivy-300 hover:bg-ivy-50 transition-all">Custom Range</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ INTERACTIVE COMPONENTS ════════════ -->
+      <section id="interactive" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#7cb342" stroke-width="1.5"/><circle cx="10" cy="10" r="2" fill="#7cb342"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Interactive Components</h2>
+        </div>
+        <p class="text-sm text-warm-500 mb-8">Tooltips, dropdowns, toasts, autocomplete, tags, rating, stepper, timeline, range slider, and number input.</p>
+
+        <!-- ── 1. TOOLTIPS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Tooltips</h3>
+        <div class="flex flex-wrap gap-6 mb-10">
+          <div class="relative group inline-block">
+            <button class="px-4 py-2 bg-white border border-warm-200 rounded-lg text-sm text-warm-700 hover:border-ivy-300 transition-all">Hover me (Top)</button>
+            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-warm-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Tooltip on top<div class="absolute top-full left-1/2 -translate-x-1/2 -mt-0.5 border-4 border-transparent border-t-warm-800"></div></div>
+          </div>
+          <div class="relative group inline-block">
+            <button class="px-4 py-2 bg-white border border-warm-200 rounded-lg text-sm text-warm-700 hover:border-ivy-300 transition-all">Hover me (Right)</button>
+            <div class="absolute left-full top-1/2 -translate-y-1/2 ml-2 px-3 py-1.5 bg-warm-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Tooltip on right<div class="absolute right-full top-1/2 -translate-y-1/2 -ml-0.5 border-4 border-transparent border-r-warm-800"></div></div>
+          </div>
+          <div class="relative group inline-block">
+            <button class="px-4 py-2 bg-white border border-warm-200 rounded-lg text-sm text-warm-700 hover:border-ivy-300 transition-all">Hover me (Bottom)</button>
+            <div class="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 bg-warm-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">Tooltip on bottom<div class="absolute bottom-full left-1/2 -translate-x-1/2 -mb-0.5 border-4 border-transparent border-b-warm-800"></div></div>
+          </div>
+        </div>
+
+        <!-- ── 2. DROPDOWN MENU ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Dropdown Menu</h3>
+        <div class="flex flex-wrap gap-6 mb-10">
+          <div class="relative dropdown-trigger inline-block">
+            <button class="dropdown-btn px-4 py-2 bg-white border border-warm-200 rounded-lg text-sm text-warm-700 hover:border-ivy-300 transition-all flex items-center gap-2" onclick="this.nextElementSibling.classList.toggle('hidden')">Actions <svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+            <div class="hidden absolute top-full left-0 mt-1 w-48 bg-white border border-warm-200 rounded-xl shadow-lg py-1 z-20">
+              <button class="w-full text-left px-4 py-2 text-sm text-warm-700 hover:bg-ivy-50 transition-colors flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M11 3v8H3V3h8z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg> Edit</button>
+              <button class="w-full text-left px-4 py-2 text-sm text-warm-700 hover:bg-ivy-50 transition-colors flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg> Duplicate</button>
+              <div class="border-t border-warm-100 my-1"></div>
+              <button class="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M4 4l6 6M10 4l-6 6" stroke="currentColor" stroke-width="1.2"/></svg> Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 3. TOAST NOTIFICATIONS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Toast Notifications</h3>
+        <div class="space-y-3 mb-10 max-w-md">
+          <div class="flex items-center gap-3 bg-white border border-ivy-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-ivy-100 flex items-center justify-center flex-shrink-0"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8l3 3 7-7" stroke="#7cb342" stroke-width="2" fill="none"/></svg></div>
+            <div class="flex-1"><p class="text-sm font-medium text-warm-700">Campaign updated</p><p class="text-xs text-warm-500">AC 3.0 tROAS changed to 15%.</p></div>
+            <button class="text-warm-300 hover:text-warm-500">&times;</button>
+          </div>
+          <div class="flex items-center gap-3 bg-white border border-amber-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-amber-50 flex items-center justify-center flex-shrink-0"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 5v4M8 11.5v.5" stroke="#d97706" stroke-width="2" fill="none"/></svg></div>
+            <div class="flex-1"><p class="text-sm font-medium text-warm-700">Budget limit reached</p><p class="text-xs text-warm-500">Campaign B is approaching daily cap.</p></div>
+            <button class="text-warm-300 hover:text-warm-500">&times;</button>
+          </div>
+          <div class="flex items-center gap-3 bg-white border border-red-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#ef4444" stroke-width="1.5"/><path d="M8 5v4M8 11.5v.5" stroke="#ef4444" stroke-width="1.5"/></svg></div>
+            <div class="flex-1"><p class="text-sm font-medium text-warm-700">Sync failed</p><p class="text-xs text-warm-500">Firebase connection timed out.</p></div>
+            <button class="text-warm-300 hover:text-warm-500">&times;</button>
+          </div>
+        </div>
+
+        <!-- ── 4. SEARCH WITH AUTOCOMPLETE ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Search with Autocomplete</h3>
+        <div class="mb-10 max-w-md">
+          <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-warm-300" width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5"/></svg>
+            <input type="text" placeholder="Search campaigns..." class="w-full pl-10 pr-4 py-2.5 border border-warm-200 rounded-xl text-sm focus:border-ivy-400 focus:ring-1 focus:ring-ivy-200 outline-none transition-all" value="North America" />
+            <div class="absolute top-full left-0 right-0 mt-1 bg-white border border-warm-200 rounded-xl shadow-lg py-1 z-10">
+              <div class="px-4 py-2 text-xs text-warm-400">Suggestions</div>
+              <button class="w-full text-left px-4 py-2 text-sm text-warm-700 hover:bg-ivy-50 transition-colors flex items-center gap-3"><span class="w-6 h-6 rounded bg-ivy-100 flex items-center justify-center text-xs text-ivy-600">N</span> <strong class="text-ivy-600">North</strong> America AC 3.0</button>
+              <button class="w-full text-left px-4 py-2 text-sm text-warm-700 hover:bg-ivy-50 transition-colors flex items-center gap-3"><span class="w-6 h-6 rounded bg-ivy-100 flex items-center justify-center text-xs text-ivy-600">N</span> <strong class="text-ivy-600">North</strong> America AC 2.5</button>
+              <button class="w-full text-left px-4 py-2 text-sm text-warm-700 hover:bg-ivy-50 transition-colors flex items-center gap-3"><span class="w-6 h-6 rounded bg-amber-50 flex items-center justify-center text-xs text-amber-600">E</span> <strong class="text-ivy-600">N</strong>ordic Test Series</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 5. MULTI-SELECT TAGS INPUT ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Multi-select Tags Input</h3>
+        <div class="mb-10 max-w-lg">
+          <div class="flex flex-wrap items-center gap-2 p-3 border border-warm-200 rounded-xl bg-white focus-within:border-ivy-400 focus-within:ring-1 focus-within:ring-ivy-200 transition-all">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-ivy-100 text-ivy-700 rounded-lg text-sm">AC 3.0 <button class="text-ivy-400 hover:text-ivy-600 ml-0.5">&times;</button></span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-ivy-100 text-ivy-700 rounded-lg text-sm">North America <button class="text-ivy-400 hover:text-ivy-600 ml-0.5">&times;</button></span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-sm">tROAS 15% <button class="text-amber-400 hover:text-amber-600 ml-0.5">&times;</button></span>
+            <input type="text" placeholder="Add tag..." class="flex-1 min-w-[100px] outline-none text-sm py-1" />
+          </div>
+        </div>
+
+        <!-- ── 6. RATING STARS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Rating Stars</h3>
+        <div class="flex flex-wrap gap-8 mb-10">
+          <div>
+            <p class="text-xs text-warm-500 mb-2">Interactive</p>
+            <div class="flex gap-1 text-2xl cursor-pointer">
+              <span class="text-amber-400">&#9733;</span><span class="text-amber-400">&#9733;</span><span class="text-amber-400">&#9733;</span><span class="text-amber-400">&#9733;</span><span class="text-warm-200 hover:text-amber-300 transition-colors">&#9733;</span>
+            </div>
+            <p class="text-xs text-warm-500 mt-1">4.0 / 5.0</p>
+          </div>
+          <div>
+            <p class="text-xs text-warm-500 mb-2">Read-only</p>
+            <div class="flex gap-1 text-lg">
+              <span class="text-ivy-500">&#9733;</span><span class="text-ivy-500">&#9733;</span><span class="text-ivy-500">&#9733;</span><span class="text-ivy-500">&#9733;</span><span class="text-ivy-500">&#9733;</span>
+            </div>
+            <p class="text-xs text-warm-500 mt-1">5.0 / 5.0</p>
+          </div>
+        </div>
+
+        <!-- ── 7. STEPPER / WIZARD ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Stepper / Wizard</h3>
+        <div class="mb-10">
+          <div class="flex items-center gap-0 max-w-xl">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-ivy-500 text-white flex items-center justify-center text-sm font-medium">1</div>
+              <span class="text-sm text-ivy-700 font-medium hidden sm:inline">Setup</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 bg-ivy-300"></div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-ivy-500 text-white flex items-center justify-center text-sm font-medium">2</div>
+              <span class="text-sm text-ivy-700 font-medium hidden sm:inline">Configure</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 bg-warm-200"></div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full border-2 border-ivy-500 text-ivy-600 flex items-center justify-center text-sm font-medium">3</div>
+              <span class="text-sm text-warm-500 font-medium hidden sm:inline">Review</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 bg-warm-200"></div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full border-2 border-warm-200 text-warm-300 flex items-center justify-center text-sm">4</div>
+              <span class="text-sm text-warm-400 hidden sm:inline">Launch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 8. TIMELINE ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Timeline</h3>
+        <div class="mb-10 max-w-md">
+          <div class="relative pl-8 border-l-2 border-ivy-200 space-y-6">
+            <div class="relative">
+              <div class="absolute -left-[33px] w-4 h-4 rounded-full bg-ivy-500 ring-4 ring-ivy-50"></div>
+              <p class="text-xs text-warm-400 mb-0.5">Jun 9, 2026</p>
+              <p class="text-sm font-medium text-warm-700">Campaign launched</p>
+              <p class="text-xs text-warm-500">AC 3.0 North America with tROAS 15%.</p>
+            </div>
+            <div class="relative">
+              <div class="absolute -left-[33px] w-4 h-4 rounded-full bg-ivy-500 ring-4 ring-ivy-50"></div>
+              <p class="text-xs text-warm-400 mb-0.5">Jun 8, 2026</p>
+              <p class="text-sm font-medium text-warm-700">Attribution window updated</p>
+              <p class="text-xs text-warm-500">Changed from D7 to D90 click window.</p>
+            </div>
+            <div class="relative">
+              <div class="absolute -left-[33px] w-4 h-4 rounded-full border-2 border-ivy-300 bg-white ring-4 ring-ivy-50"></div>
+              <p class="text-xs text-warm-400 mb-0.5">Jun 5, 2026</p>
+              <p class="text-sm text-warm-700">Firebase SDK integrated</p>
+              <p class="text-xs text-warm-500">ad_impression_revenue event configured.</p>
+            </div>
+            <div class="relative">
+              <div class="absolute -left-[33px] w-4 h-4 rounded-full border-2 border-warm-200 bg-white ring-4 ring-ivy-50"></div>
+              <p class="text-xs text-warm-400 mb-0.5">Jun 1, 2026</p>
+              <p class="text-sm text-warm-500">Account setup complete</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 9. RANGE SLIDER ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Range Slider</h3>
+        <div class="mb-10 max-w-md">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm text-warm-700">Budget Range</span>
+            <span class="text-sm font-medium text-ivy-600">$500 - $5,000</span>
+          </div>
+          <div class="relative h-2 bg-ivy-100 rounded-full">
+            <div class="absolute h-2 bg-ivy-500 rounded-full" style="left:10%; right:40%"></div>
+            <div class="absolute w-5 h-5 bg-white border-2 border-ivy-500 rounded-full -top-1.5 shadow-sm cursor-pointer" style="left:10%"></div>
+            <div class="absolute w-5 h-5 bg-white border-2 border-ivy-500 rounded-full -top-1.5 shadow-sm cursor-pointer" style="right:40%"></div>
+          </div>
+          <div class="flex justify-between mt-1"><span class="text-xs text-warm-400">$0</span><span class="text-xs text-warm-400">$10,000</span></div>
+        </div>
+
+        <!-- ── 10. NUMBER INPUT WITH STEPPER ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Number Input with Stepper</h3>
+        <div class="flex flex-wrap gap-6 mb-4">
+          <div class="inline-flex items-center border border-warm-200 rounded-lg bg-white overflow-hidden">
+            <button class="px-3 py-2 text-warm-400 hover:text-ivy-600 hover:bg-ivy-50 transition-colors text-lg leading-none">-</button>
+            <input type="number" value="15" class="w-16 text-center border-x border-warm-200 py-2 text-sm font-medium text-warm-700 outline-none" />
+            <button class="px-3 py-2 text-warm-400 hover:text-ivy-600 hover:bg-ivy-50 transition-colors text-lg leading-none">+</button>
+          </div>
+          <div class="inline-flex items-center border border-warm-200 rounded-lg bg-white overflow-hidden">
+            <button class="px-3 py-2 text-warm-400 hover:text-ivy-600 hover:bg-ivy-50 transition-colors text-lg leading-none">-</button>
+            <span class="w-16 text-center border-x border-warm-200 py-2 text-sm font-medium text-warm-700">50</span>
+            <button class="px-3 py-2 text-ivy-500 hover:text-ivy-700 hover:bg-ivy-50 transition-colors text-lg leading-none">+</button>
+          </div>
+        </div>
+
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ LAYOUT COMPONENTS ════════════ -->
+      <section id="layout" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="7" height="7" rx="1" fill="none" stroke="#7cb342" stroke-width="1.5"/><rect x="12" y="1" width="7" height="7" rx="1" fill="none" stroke="#7cb342" stroke-width="1.5"/><rect x="1" y="12" width="7" height="7" rx="1" fill="none" stroke="#7cb342" stroke-width="1.5"/><rect x="12" y="12" width="7" height="7" rx="1" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Layout Components</h2>
+        </div>
+        <p class="text-sm text-warm-500 mb-8">Drawer, carousel, hero layouts, page footer, login form, contact form, code block, OTP input, password field, and FAQ section.</p>
+
+        <!-- ── 11. DRAWER / SLIDE PANEL ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Drawer / Slide Panel</h3>
+        <div class="mb-10">
+          <div class="relative bg-white border border-warm-200 rounded-xl overflow-hidden max-w-sm">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-warm-100">
+              <h4 class="text-sm font-medium text-warm-700">Campaign Settings</h4>
+              <button class="w-6 h-6 rounded hover:bg-ivy-50 flex items-center justify-center text-warm-400">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+              <div><label class="block text-xs text-warm-500 mb-1">Campaign Name</label><input type="text" value="AC 3.0 North America" class="w-full px-3 py-2 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+              <div><label class="block text-xs text-warm-500 mb-1">tROAS Target</label><input type="number" value="15" class="w-full px-3 py-2 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+              <div><label class="block text-xs text-warm-500 mb-2">Attribution Window</label>
+                <div class="flex gap-2"><button class="px-3 py-1.5 bg-ivy-500 text-white rounded-lg text-sm">90 Day</button><button class="px-3 py-1.5 border border-warm-200 rounded-lg text-sm text-warm-500 hover:border-ivy-300">30 Day</button></div>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 px-5 py-3 border-t border-warm-100 bg-ivy-50/50">
+              <button class="px-4 py-2 text-sm text-warm-500 hover:text-warm-700">Cancel</button>
+              <button class="px-4 py-2 text-sm bg-ivy-500 text-white rounded-lg hover:bg-ivy-600">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 12. CAROUSEL ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Carousel</h3>
+        <div class="mb-10 max-w-lg">
+          <div class="relative bg-white border border-warm-200 rounded-xl overflow-hidden">
+            <div class="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide" style="scrollbar-width:none">
+              <div class="min-w-full snap-center p-8 text-center">
+                <div class="w-full h-40 bg-ivy-50 rounded-lg flex items-center justify-center mb-3"><span class="text-ivy-300 text-4xl">1</span></div>
+                <p class="text-sm font-medium text-warm-700">Slide One</p>
+              </div>
+              <div class="min-w-full snap-center p-8 text-center">
+                <div class="w-full h-40 bg-ivy-100 rounded-lg flex items-center justify-center mb-3"><span class="text-ivy-400 text-4xl">2</span></div>
+                <p class="text-sm font-medium text-warm-700">Slide Two</p>
+              </div>
+              <div class="min-w-full snap-center p-8 text-center">
+                <div class="w-full h-40 bg-ivy-200 rounded-lg flex items-center justify-center mb-3"><span class="text-ivy-500 text-4xl">3</span></div>
+                <p class="text-sm font-medium text-warm-700">Slide Three</p>
+              </div>
+            </div>
+            <div class="flex justify-center gap-2 py-3">
+              <span class="w-2 h-2 rounded-full bg-ivy-500"></span>
+              <span class="w-2 h-2 rounded-full bg-warm-200"></span>
+              <span class="w-2 h-2 rounded-full bg-warm-200"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 13. HERO LAYOUTS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Hero Layouts</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+          <div class="bg-white border border-warm-200 rounded-xl p-8 flex flex-col justify-center">
+            <p class="text-xs text-warm-400 mb-2">Centered Hero</p>
+            <h3 class="text-2xl font-light text-warm-800 mb-2">Grow Your <span class="font-medium text-ivy-600">Audience</span></h3>
+            <p class="text-sm text-warm-500 mb-4">Reach millions of players across North America with AI-powered campaigns.</p>
+            <div class="flex gap-2"><button class="px-4 py-2 bg-ivy-500 text-white text-sm rounded-lg">Get Started</button><button class="px-4 py-2 border border-warm-200 text-sm rounded-lg text-warm-600">Learn More</button></div>
+          </div>
+          <div class="bg-white border border-warm-200 rounded-xl p-8 flex gap-6 items-center">
+            <div class="flex-1">
+              <p class="text-xs text-warm-400 mb-2">Left-Aligned Hero</p>
+              <h3 class="text-2xl font-light text-warm-800 mb-2">Scale with <span class="font-medium text-ivy-600">Confidence</span></h3>
+              <p class="text-sm text-warm-500 mb-4">Data-driven UA that optimizes for 365-day payback.</p>
+              <button class="px-4 py-2 bg-ivy-500 text-white text-sm rounded-lg">Start Scaling</button>
+            </div>
+            <div class="w-32 h-32 bg-ivy-50 rounded-xl flex-shrink-0 flex items-center justify-center"><span class="text-ivy-300 text-3xl">+</span></div>
+          </div>
+        </div>
+
+        <!-- ── 14. PAGE FOOTER ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Page Footer</h3>
+        <div class="mb-10 bg-white border border-warm-200 rounded-xl overflow-hidden">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 p-8">
+            <div>
+              <h4 class="text-sm font-medium text-warm-700 mb-3">Product</h4>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Features</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Pricing</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Changelog</a>
+            </div>
+            <div>
+              <h4 class="text-sm font-medium text-warm-700 mb-3">Company</h4>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">About</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Blog</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Careers</a>
+            </div>
+            <div>
+              <h4 class="text-sm font-medium text-warm-700 mb-3">Resources</h4>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Documentation</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">API Reference</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Support</a>
+            </div>
+            <div>
+              <h4 class="text-sm font-medium text-warm-700 mb-3">Legal</h4>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Privacy</a>
+              <a class="block text-sm text-warm-500 hover:text-ivy-600 mb-2">Terms</a>
+            </div>
+          </div>
+          <div class="border-t border-warm-100 px-8 py-4 flex items-center justify-between">
+            <span class="text-xs text-warm-400">2026 IVYMOBILE. All rights reserved.</span>
+            <div class="flex gap-3"><span class="w-6 h-6 rounded bg-ivy-100"></span><span class="w-6 h-6 rounded bg-ivy-100"></span><span class="w-6 h-6 rounded bg-ivy-100"></span></div>
+          </div>
+        </div>
+
+        <!-- ── 15. LOGIN / AUTH CARD ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Login / Auth Card</h3>
+        <div class="mb-10 max-w-sm">
+          <div class="bg-white border border-warm-200 rounded-2xl p-6 shadow-sm">
+            <h4 class="text-lg font-medium text-warm-800 mb-1">Welcome back</h4>
+            <p class="text-sm text-warm-500 mb-6">Sign in to your IVYMOBILE dashboard.</p>
+            <div class="space-y-4">
+              <div><input type="email" placeholder="Email address" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+              <div><input type="password" placeholder="Password" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+              <div class="flex items-center justify-between">
+                <label class="flex items-center gap-2 text-sm text-warm-500"><input type="checkbox" class="accent-ivy-500" /> Remember me</label>
+                <a class="text-sm text-ivy-600 hover:text-ivy-700">Forgot password?</a>
+              </div>
+              <button class="w-full py-2.5 bg-ivy-500 text-white rounded-lg text-sm font-medium hover:bg-ivy-600 transition-colors">Sign In</button>
+            </div>
+            <p class="text-sm text-warm-500 text-center mt-4">Don't have an account? <a class="text-ivy-600">Sign up</a></p>
+          </div>
+        </div>
+
+        <!-- ── 16. CONTACT FORM ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Contact Form</h3>
+        <div class="mb-10 max-w-lg">
+          <div class="bg-white border border-warm-200 rounded-2xl p-6 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div><label class="block text-sm text-warm-700 mb-1">First Name</label><input type="text" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+              <div><label class="block text-sm text-warm-700 mb-1">Last Name</label><input type="text" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+            </div>
+            <div class="mb-4"><label class="block text-sm text-warm-700 mb-1">Email</label><input type="email" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+            <div class="mb-4"><label class="block text-sm text-warm-700 mb-1">Subject</label><input type="text" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" /></div>
+            <div class="mb-4"><label class="block text-sm text-warm-700 mb-1">Message</label><textarea rows="3" class="w-full px-4 py-2.5 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none resize-none"></textarea></div>
+            <button class="w-full py-2.5 bg-ivy-500 text-white rounded-lg text-sm font-medium hover:bg-ivy-600">Send Message</button>
+          </div>
+        </div>
+
+        <!-- ── 17. CODE BLOCK ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Code Block</h3>
+        <div class="mb-10 max-w-lg">
+          <div class="bg-warm-800 rounded-xl overflow-hidden shadow-sm">
+            <div class="flex items-center justify-between px-4 py-2 bg-warm-700/50">
+              <span class="text-xs text-warm-400">firebase_config.json</span>
+              <button class="text-xs text-ivy-400 hover:text-ivy-300 transition-colors">Copy</button>
+            </div>
+            <pre class="p-4 text-sm text-ivy-100 font-mono leading-relaxed overflow-x-auto"><code>{
+  "events": {
+    "first_open": "primary",
+    "ad_impression_revenue": "primary",
+    "retention_day_7": "secondary"
+  },
+  "attribution_window": "90d"
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- ── 18. OTP INPUT ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">OTP / Verification Input</h3>
+        <div class="mb-10">
+          <p class="text-sm text-warm-500 mb-3">Enter the 6-digit code sent to your email.</p>
+          <div class="flex gap-3">
+            <input type="text" maxlength="1" value="4" class="w-12 h-14 text-center text-xl font-medium border-2 border-ivy-400 rounded-xl focus:border-ivy-500 outline-none text-warm-700 bg-white" />
+            <input type="text" maxlength="1" value="8" class="w-12 h-14 text-center text-xl font-medium border-2 border-ivy-400 rounded-xl focus:border-ivy-500 outline-none text-warm-700 bg-white" />
+            <input type="text" maxlength="1" value="2" class="w-12 h-14 text-center text-xl font-medium border-2 border-ivy-400 rounded-xl focus:border-ivy-500 outline-none text-warm-700 bg-white" />
+            <input type="text" maxlength="1" class="w-12 h-14 text-center text-xl font-medium border-2 border-warm-200 rounded-xl focus:border-ivy-400 outline-none bg-white" />
+            <input type="text" maxlength="1" class="w-12 h-14 text-center text-xl font-medium border-2 border-warm-200 rounded-xl focus:border-ivy-400 outline-none bg-white" />
+            <input type="text" maxlength="1" class="w-12 h-14 text-center text-xl font-medium border-2 border-warm-200 rounded-xl focus:border-ivy-400 outline-none bg-white" />
+          </div>
+        </div>
+
+        <!-- ── 19. PASSWORD INPUT WITH STRENGTH ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Password Input with Strength Meter</h3>
+        <div class="mb-10 max-w-sm">
+          <div class="relative">
+            <input type="password" value="MySecureP@ss1" class="w-full px-4 py-2.5 pr-10 border border-warm-200 rounded-lg text-sm focus:border-ivy-400 outline-none" />
+            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-warm-400 hover:text-warm-600">
+              <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+          </div>
+          <div class="flex gap-1 mt-2">
+            <div class="flex-1 h-1 rounded-full bg-ivy-500"></div>
+            <div class="flex-1 h-1 rounded-full bg-ivy-500"></div>
+            <div class="flex-1 h-1 rounded-full bg-ivy-500"></div>
+            <div class="flex-1 h-1 rounded-full bg-amber-400"></div>
+            <div class="flex-1 h-1 rounded-full bg-warm-200"></div>
+          </div>
+          <p class="text-xs text-warm-500 mt-1">Strong password</p>
+        </div>
+
+        <!-- ── 20. FAQ SECTION ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">FAQ Section</h3>
+        <div class="mb-4 max-w-lg">
+          <div class="space-y-2">
+            <details class="bg-white border border-warm-200 rounded-xl overflow-hidden group">
+              <summary class="px-5 py-3 cursor-pointer flex items-center justify-between text-sm font-medium text-warm-700 hover:bg-ivy-50/50 transition-colors">
+                What is the difference between AC 2.5 and AC 3.0?
+                <svg class="w-4 h-4 text-warm-400 group-open:rotate-180 transition-transform" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+              </summary>
+              <div class="px-5 pb-4 text-sm text-warm-600">AC 2.5 optimizes for in-app actions (like completing level 20). AC 3.0 optimizes for return on ad spend (tROAS) using revenue data.</div>
+            </details>
+            <details class="bg-white border border-warm-200 rounded-xl overflow-hidden group">
+              <summary class="px-5 py-3 cursor-pointer flex items-center justify-between text-sm font-medium text-warm-700 hover:bg-ivy-50/50 transition-colors">
+                How long should my attribution window be?
+                <svg class="w-4 h-4 text-warm-400 group-open:rotate-180 transition-transform" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+              </summary>
+              <div class="px-5 pb-4 text-sm text-warm-600">For 180-365 day payback IAA games, set the click-through window to 90 days for ad_value events.</div>
+            </details>
+            <details class="bg-white border border-warm-200 rounded-xl overflow-hidden group">
+              <summary class="px-5 py-3 cursor-pointer flex items-center justify-between text-sm font-medium text-warm-700 hover:bg-ivy-50/50 transition-colors">
+                Can I use both Firebase and AppsFlyer?
+                <svg class="w-4 h-4 text-warm-400 group-open:rotate-180 transition-transform" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+              </summary>
+              <div class="px-5 pb-4 text-sm text-warm-600">Yes. Set Firebase events as Primary for AI optimization, and AppsFlyer events as Secondary for cross-channel reporting.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ SPECIAL COMPONENTS ════════════ -->
+      <section id="special" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2l2.5 5 5.5.8-4 3.9.9 5.3-4.9-2.6-4.9 2.6.9-5.3-4-3.9 5.5-.8z" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Special Components</h2>
+        </div>
+        <p class="text-sm text-warm-500 mb-8">Charts, dark mode toggle, scroll-to-top, media object, list group, pricing cards, testimonials, blockquote, breadcrumbs, and loading buttons.</p>
+
+        <!-- ── 21. DATA VISUALIZATION ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Data Visualization (SVG/CSS)</h3>
+
+        <!-- Row 1: Line Chart + Pie Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <!-- Line Chart -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Line Chart — D7 ROAS Trend</p>
+            <svg viewBox="0 0 400 160" class="w-full h-40">
+              <!-- Grid lines -->
+              <line x1="40" y1="20" x2="380" y2="20" stroke="#e8f5e9" stroke-width="1"/>
+              <line x1="40" y1="55" x2="380" y2="55" stroke="#e8f5e9" stroke-width="1"/>
+              <line x1="40" y1="90" x2="380" y2="90" stroke="#e8f5e9" stroke-width="1"/>
+              <line x1="40" y1="125" x2="380" y2="125" stroke="#e8f5e9" stroke-width="1"/>
+              <!-- Y labels -->
+              <text x="34" y="24" class="text-[8px]" fill="#a5d6a7" text-anchor="end">30%</text>
+              <text x="34" y="59" class="text-[8px]" fill="#a5d6a7" text-anchor="end">20%</text>
+              <text x="34" y="94" class="text-[8px]" fill="#a5d6a7" text-anchor="end">10%</text>
+              <text x="34" y="129" class="text-[8px]" fill="#a5d6a7" text-anchor="end">0%</text>
+              <!-- Line -->
+              <polyline points="60,105 120,90 180,75 240,40 300,55 360,45" fill="none" stroke="#7cb342" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Area fill -->
+              <polygon points="60,105 120,90 180,75 240,40 300,55 360,45 360,125 60,125" fill="url(#lineGrad)" opacity="0.3"/>
+              <defs><linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7cb342"/><stop offset="100%" stop-color="#7cb342" stop-opacity="0"/></linearGradient></defs>
+              <!-- Data points -->
+              <circle cx="60" cy="105" r="4" fill="white" stroke="#7cb342" stroke-width="2"/>
+              <circle cx="120" cy="90" r="4" fill="white" stroke="#7cb342" stroke-width="2"/>
+              <circle cx="180" cy="75" r="4" fill="white" stroke="#7cb342" stroke-width="2"/>
+              <circle cx="240" cy="40" r="5" fill="#7cb342" stroke="white" stroke-width="2"/>
+              <circle cx="300" cy="55" r="4" fill="white" stroke="#7cb342" stroke-width="2"/>
+              <circle cx="360" cy="45" r="4" fill="white" stroke="#7cb342" stroke-width="2"/>
+              <!-- X labels -->
+              <text x="60" y="148" class="text-[8px]" fill="#a5d6a7" text-anchor="middle">W1</text>
+              <text x="120" y="148" class="text-[8px]" fill="#a5d6a7" text-anchor="middle">W2</text>
+              <text x="180" y="148" class="text-[8px]" fill="#a5d6a7" text-anchor="middle">W3</text>
+              <text x="240" y="148" class="text-[8px]" fill="#7cb342" text-anchor="middle" font-weight="500">W4</text>
+              <text x="300" y="148" class="text-[8px]" fill="#a5d6a7" text-anchor="middle">W5</text>
+              <text x="360" y="148" class="text-[8px]" fill="#a5d6a7" text-anchor="middle">W6</text>
+            </svg>
+            <div class="flex items-center gap-2 mt-2 text-xs text-warm-500"><span class="w-3 h-0.5 bg-ivy-500 rounded inline-block"></span> AC 3.0 tROAS 15% · Peak: 25% at W4</div>
+          </div>
+
+          <!-- Pie Chart -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Pie Chart — Budget Allocation</p>
+            <div class="flex items-center gap-6">
+              <svg viewBox="0 0 36 36" class="w-32 h-32 flex-shrink-0 -rotate-90">
+                <!-- AC 3.0: 45% -->
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#7cb342" stroke-width="5" stroke-dasharray="44 56" stroke-linecap="butt"/>
+                <!-- AC 2.5: 30% -->
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#a5d6a7" stroke-width="5" stroke-dasharray="29 71" stroke-dashoffset="-44" stroke-linecap="butt"/>
+                <!-- Test: 15% -->
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#c8e6c9" stroke-width="5" stroke-dasharray="15 85" stroke-dashoffset="-73" stroke-linecap="butt"/>
+                <!-- Reserve: 10% -->
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e8f5e9" stroke-width="5" stroke-dasharray="10 90" stroke-dashoffset="-88" stroke-linecap="butt"/>
+              </svg>
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-ivy-500 inline-block"></span> AC 3.0 <span class="text-warm-500">45%</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-ivy-300 inline-block"></span> AC 2.5 <span class="text-warm-500">30%</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-ivy-200 inline-block"></span> Test <span class="text-warm-500">15%</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-ivy-100 inline-block"></span> Reserve <span class="text-warm-500">10%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Bar + Donut + Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <!-- Bar Chart (keep existing) -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Bar Chart — Monthly ROAS</p>
+            <div class="flex items-end gap-2 h-28">
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-200 rounded-t" style="height:40%"></div><span class="text-[10px] text-warm-400">Jan</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-300 rounded-t" style="height:55%"></div><span class="text-[10px] text-warm-400">Feb</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-400 rounded-t" style="height:70%"></div><span class="text-[10px] text-warm-400">Mar</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-500 rounded-t" style="height:85%"></div><span class="text-[10px] text-warm-400">Apr</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-600 rounded-t" style="height:95%"></div><span class="text-[10px] text-ivy-600 font-medium">May</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-ivy-300 rounded-t" style="height:60%"></div><span class="text-[10px] text-warm-400">Jun</span></div>
+            </div>
+          </div>
+
+          <!-- Donut (keep existing) -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-3">Donut — Traffic Share</p>
+            <div class="flex items-center justify-center">
+              <div class="relative w-24 h-24">
+                <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e8f5e9" stroke-width="4"/>
+                  <circle cx="18" cy="18" r="15.5" fill="none" stroke="#7cb342" stroke-width="4" stroke-dasharray="65 35" stroke-linecap="round"/>
+                </svg>
+                <span class="absolute inset-0 flex items-center justify-center text-base font-semibold text-warm-800">65%</span>
+              </div>
+            </div>
+            <div class="flex justify-center gap-3 mt-3 text-[10px] text-warm-500"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ivy-500 inline-block"></span> AC 3.0</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-ivy-200 inline-block"></span> AC 2.5</span></div>
+          </div>
+
+          <!-- Area Chart -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-3">Area Chart — Cumulative LTV</p>
+            <svg viewBox="0 0 200 120" class="w-full h-28">
+              <defs><linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7cb342" stop-opacity="0.4"/><stop offset="100%" stop-color="#7cb342" stop-opacity="0"/></linearGradient></defs>
+              <polygon points="20,100 50,80 80,55 110,35 140,22 170,10 170,110 20,110" fill="url(#areaGrad2)"/>
+              <polyline points="20,100 50,80 80,55 110,35 140,22 170,10" fill="none" stroke="#7cb342" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="170" cy="10" r="3" fill="#7cb342"/>
+              <text x="25" y="115" class="text-[8px]" fill="#a5d6a7">D0</text>
+              <text x="75" y="115" class="text-[8px]" fill="#a5d6a7">D7</text>
+              <text x="105" y="115" class="text-[8px]" fill="#a5d6a7">D30</text>
+              <text x="135" y="115" class="text-[8px]" fill="#a5d6a7">D90</text>
+              <text x="165" y="115" class="text-[8px]" fill="#7cb342">D180</text>
+            </svg>
+            <div class="text-[10px] text-warm-500 mt-1">Projected: $3.10 LTV at D180</div>
+          </div>
+        </div>
+
+        <!-- Row 3: Horizontal Bar + Stacked Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+          <!-- Horizontal Bar -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Horizontal Bar — CPI by Region</p>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-warm-500 w-16 text-right">US</span>
+                <div class="flex-1 h-5 bg-ivy-50 rounded-full overflow-hidden"><div class="h-full bg-ivy-600 rounded-full" style="width:92%"></div></div>
+                <span class="text-xs font-medium text-warm-700 w-10">$4.60</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-warm-500 w-16 text-right">CA</span>
+                <div class="flex-1 h-5 bg-ivy-50 rounded-full overflow-hidden"><div class="h-full bg-ivy-500 rounded-full" style="width:72%"></div></div>
+                <span class="text-xs font-medium text-warm-700 w-10">$3.60</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-warm-500 w-16 text-right">UK</span>
+                <div class="flex-1 h-5 bg-ivy-50 rounded-full overflow-hidden"><div class="h-full bg-ivy-400 rounded-full" style="width:56%"></div></div>
+                <span class="text-xs font-medium text-warm-700 w-10">$2.80</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-warm-500 w-16 text-right">AU</span>
+                <div class="flex-1 h-5 bg-ivy-50 rounded-full overflow-hidden"><div class="h-full bg-ivy-300 rounded-full" style="width:44%"></div></div>
+                <span class="text-xs font-medium text-warm-700 w-10">$2.20</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-warm-500 w-16 text-right">JP</span>
+                <div class="flex-1 h-5 bg-ivy-50 rounded-full overflow-hidden"><div class="h-full bg-ivy-200 rounded-full" style="width:60%"></div></div>
+                <span class="text-xs font-medium text-warm-700 w-10">$3.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sparklines / Mini stats -->
+          <div class="bg-white border border-warm-200 rounded-xl p-6">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-4">Sparklines — KPI Trends</p>
+            <div class="space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs text-warm-500">CTR</span><span class="text-xs font-medium text-ivy-600">4.5% +0.3%</span></div>
+                <svg viewBox="0 0 200 28" class="w-full h-7">
+                  <polyline points="0,20 40,18 80,22 120,12 160,8 200,6" fill="none" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs text-warm-500">CVR</span><span class="text-xs font-medium text-ivy-600">22% +1.5%</span></div>
+                <svg viewBox="0 0 200 28" class="w-full h-7">
+                  <polyline points="0,12 40,16 80,10 120,8 160,5 200,4" fill="none" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs text-warm-500">CPI</span><span class="text-xs font-medium text-amber-600">$3.03 +0.15</span></div>
+                <svg viewBox="0 0 200 28" class="w-full h-7">
+                  <polyline points="0,6 40,8 80,14 120,12 160,16 200,18" fill="none" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 22. DARK MODE TOGGLE ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Dark Mode Toggle</h3>
+        <div class="flex items-center gap-4 mb-10">
+          <div class="flex items-center gap-2 p-1 bg-warm-100 rounded-full">
+            <button class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M7 1v2M7 11v2M1 7h2M11 7h2" stroke="#7cb342" stroke-width="1"/></svg></button>
+            <button class="w-8 h-8 rounded-full flex items-center justify-center text-warm-400"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9.5 2.5a5 5 0 11-7 7 3.5 3.5 0 007-7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          </div>
+          <span class="text-sm text-warm-500">Light / Dark mode switcher</span>
+        </div>
+
+        <!-- ── 23. SCROLL-TO-TOP FAB ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Scroll-to-Top FAB</h3>
+        <div class="mb-10">
+          <button class="w-12 h-12 rounded-full bg-ivy-500 text-white shadow-lg hover:bg-ivy-600 transition-colors flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 15V5M5 9l4-4 4 4" stroke="white" stroke-width="1.5" fill="none"/></svg>
+          </button>
+          <span class="text-xs text-warm-400 mt-2 block">Fixed bottom-right floating button</span>
+        </div>
+
+        <!-- ── 24. MEDIA OBJECT ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Media Object</h3>
+        <div class="space-y-4 mb-10 max-w-md">
+          <div class="flex gap-4 bg-white border border-warm-200 rounded-xl p-4">
+            <div class="w-12 h-12 rounded-full bg-ivy-100 flex items-center justify-center flex-shrink-0 text-ivy-600 font-medium">JD</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-warm-700">Jane Doe</p>
+              <p class="text-xs text-warm-500">Campaign manager</p>
+              <p class="text-sm text-warm-600 mt-1">Just launched the new AC 3.0 series for North America. Initial CPI looks promising.</p>
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <img src="https://picsum.photos/seed/ivy1/48/48" class="w-12 h-12 rounded-full object-cover flex-shrink-0" alt="avatar" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-warm-700">System Notification</p>
+              <p class="text-sm text-warm-500">Your 90-day attribution window update has been applied to all active campaigns.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 25. LIST GROUP ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">List Group</h3>
+        <div class="mb-10 max-w-sm">
+          <div class="bg-white border border-warm-200 rounded-xl overflow-hidden divide-y divide-warm-100">
+            <div class="flex items-center justify-between px-4 py-3 hover:bg-ivy-50/50 transition-colors cursor-pointer">
+              <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-ivy-500"></span><span class="text-sm text-warm-700">AC 3.0 North America</span></div>
+              <span class="text-xs text-ivy-600 font-medium">Active</span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-3 hover:bg-ivy-50/50 transition-colors cursor-pointer">
+              <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="text-sm text-warm-700">AC 2.5 Europe</span></div>
+              <span class="text-xs text-amber-600 font-medium">Learning</span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-3 hover:bg-ivy-50/50 transition-colors cursor-pointer">
+              <div class="flex items-center gap-3"><span class="w-2 h-2 rounded-full bg-warm-300"></span><span class="text-sm text-warm-500">AC 1.0 Test Series</span></div>
+              <span class="text-xs text-warm-400">Paused</span>
+            </div>
+            <div class="flex items-center px-4 py-3 text-sm text-ivy-600 hover:bg-ivy-50/50 transition-colors cursor-pointer">+ Add new campaign</div>
+          </div>
+        </div>
+
+        <!-- ── 26. PRICING CARDS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Pricing Cards</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 max-w-3xl">
+          <div class="bg-white border border-warm-200 rounded-2xl p-6 text-center">
+            <p class="text-sm font-medium text-warm-700 mb-1">Starter</p>
+            <p class="text-3xl font-light text-warm-800 mb-4">$49<span class="text-base text-warm-400">/mo</span></p>
+            <ul class="text-sm text-warm-500 space-y-2 mb-6 text-left">
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> 5 campaigns</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Basic analytics</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Email support</li>
+            </ul>
+            <button class="w-full py-2 border border-ivy-400 text-ivy-600 rounded-lg text-sm font-medium hover:bg-ivy-50">Get Started</button>
+          </div>
+          <div class="bg-white border-2 border-ivy-500 rounded-2xl p-6 text-center relative">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-ivy-500 text-white text-xs rounded-full">Popular</span>
+            <p class="text-sm font-medium text-warm-700 mb-1">Professional</p>
+            <p class="text-3xl font-light text-warm-800 mb-4">$149<span class="text-base text-warm-400">/mo</span></p>
+            <ul class="text-sm text-warm-500 space-y-2 mb-6 text-left">
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> 25 campaigns</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Advanced analytics</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Priority support</li>
+            </ul>
+            <button class="w-full py-2 bg-ivy-500 text-white rounded-lg text-sm font-medium hover:bg-ivy-600">Get Started</button>
+          </div>
+          <div class="bg-white border border-warm-200 rounded-2xl p-6 text-center">
+            <p class="text-sm font-medium text-warm-700 mb-1">Enterprise</p>
+            <p class="text-3xl font-light text-warm-800 mb-4">Custom</p>
+            <ul class="text-sm text-warm-500 space-y-2 mb-6 text-left">
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Unlimited campaigns</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Custom integrations</li>
+              <li class="flex items-center gap-2"><span class="text-ivy-500">+</span> Dedicated support</li>
+            </ul>
+            <button class="w-full py-2 border border-ivy-400 text-ivy-600 rounded-lg text-sm font-medium hover:bg-ivy-50">Contact Sales</button>
+          </div>
+        </div>
+
+        <!-- ── 27. TESTIMONIALS ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Testimonials</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10 max-w-2xl">
+          <div class="bg-white border border-warm-200 rounded-xl p-5">
+            <div class="flex gap-1 text-amber-400 mb-2">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="text-sm text-warm-600 mb-3">"Switching to the 90-day window with ARO increased our D30 ROAS by 40%. The taichi strategy was a game-changer."</p>
+            <div class="flex items-center gap-3"><img src="https://picsum.photos/seed/user1/32/32" class="w-8 h-8 rounded-full" alt="" /><div><p class="text-sm font-medium text-warm-700">Sarah Chen</p><p class="text-xs text-warm-400">UA Lead, GameStudio</p></div></div>
+          </div>
+          <div class="bg-white border border-warm-200 rounded-xl p-5">
+            <div class="flex gap-1 text-amber-400 mb-2">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p class="text-sm text-warm-600 mb-3">"We scaled from $5K to $50K daily spend while maintaining 180-day payback. The Firebase + AppsFlyer dual setup is essential."</p>
+            <div class="flex items-center gap-3"><img src="https://picsum.photos/seed/user2/32/32" class="w-8 h-8 rounded-full" alt="" /><div><p class="text-sm font-medium text-warm-700">Mike Torres</p><p class="text-xs text-warm-400">Growth Manager, PlayFirst</p></div></div>
+          </div>
+        </div>
+
+        <!-- ── 28. BLOCKQUOTE / CALLOUT ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Blockquote &amp; Callout</h3>
+        <div class="space-y-4 mb-10 max-w-lg">
+          <blockquote class="border-l-4 border-ivy-400 pl-4 py-2">
+            <p class="text-sm text-warm-600 italic">"The best UA strategy is not about spending more — it's about letting the algorithm learn with clean data over a long enough window."</p>
+            <cite class="text-xs text-warm-400 mt-1 block">— Google Ads Technical Specialist</cite>
+          </blockquote>
+          <div class="bg-ivy-50 border border-ivy-200 rounded-xl p-4 flex gap-3">
+            <span class="text-ivy-500 text-lg flex-shrink-0">i</span>
+            <div><p class="text-sm font-medium text-ivy-800 mb-0.5">Pro Tip</p><p class="text-sm text-ivy-700">Always run your ARO campaigns with a 90-day click attribution window to give the AI full LTV visibility.</p></div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex gap-3">
+            <span class="text-amber-500 text-lg flex-shrink-0">!</span>
+            <div><p class="text-sm font-medium text-amber-800 mb-0.5">Warning</p><p class="text-sm text-amber-700">Never set both Firebase and AppsFlyer ad_value events as Primary conversions. This will cause double counting.</p></div>
+          </div>
+        </div>
+
+        <!-- ── 29. BREADCRUMB WITH DROPDOWN ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Breadcrumb with Dropdown</h3>
+        <div class="mb-10">
+          <nav class="flex items-center gap-2 text-sm">
+            <a class="text-warm-400 hover:text-ivy-600">Home</a>
+            <span class="text-warm-300">/</span>
+            <div class="relative group inline-block">
+              <button class="text-warm-400 hover:text-ivy-600 flex items-center gap-1">Campaigns <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
+              <div class="absolute top-full left-0 mt-1 bg-white border border-warm-200 rounded-lg shadow-lg py-1 hidden group-hover:block z-10 min-w-[160px]">
+                <button class="w-full text-left px-3 py-1.5 text-sm text-warm-600 hover:bg-ivy-50">AC 3.0 ARO</button>
+                <button class="w-full text-left px-3 py-1.5 text-sm text-warm-600 hover:bg-ivy-50">AC 2.5 Events</button>
+              </div>
+            </div>
+            <span class="text-warm-300">/</span>
+            <span class="text-ivy-600 font-medium">North America D90</span>
+          </nav>
+        </div>
+
+        <!-- ── 30. LOADING BUTTON ── -->
+        <h3 class="text-sm font-semibold text-warm-400 uppercase tracking-wider mb-4">Loading Button</h3>
+        <div class="flex flex-wrap gap-4 mb-4">
+          <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg text-sm font-medium flex items-center gap-2">
+            <svg class="animate-spin" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="30 8" opacity="0.4"/></svg>
+            Saving...
+          </button>
+          <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg text-sm font-medium flex items-center gap-2 opacity-70 cursor-not-allowed">
+            <svg class="animate-spin" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="30 8" opacity="0.4"/></svg>
+            Processing...
+          </button>
+          <button class="px-5 py-2.5 bg-white border border-warm-200 rounded-lg text-sm flex items-center gap-2 text-warm-400 cursor-not-allowed">
+            <svg class="animate-spin" width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="30 8" opacity="0.4"/></svg>
+            Loading...
+          </button>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ CARDS ════════════ -->
+      <section id="cards" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Cards</h2>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Basic Card -->
+          <div class="bg-white rounded-2xl border border-ivy-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+            <div class="w-10 h-10 rounded-xl bg-ivy-100 flex items-center justify-center mb-4">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#7cb342" stroke-width="1.5"><rect x="3" y="13" width="4" height="4" rx="1"/><rect x="8" y="8" width="4" height="9" rx="1"/><rect x="13" y="4" width="4" height="13" rx="1"/></svg>
+            </div>
+            <h3 class="font-medium text-warm-800 mb-1">Basic Card</h3>
+            <p class="text-sm text-warm-500 leading-relaxed">A simple card with icon, title, and description. Great for feature lists.</p>
+          </div>
+          <!-- Metric Card -->
+          <div class="bg-white rounded-2xl border border-ivy-100 shadow-sm p-6 hover:shadow-md transition-shadow">
+            <p class="text-xs text-warm-500 uppercase tracking-wider mb-2">Day 7 ROAS</p>
+            <div class="flex items-end gap-2 mb-3">
+              <span class="text-3xl font-semibold text-warm-800">18.2<span class="text-lg text-warm-400">%</span></span>
+              <span class="text-sm text-green-500 flex items-center gap-0.5 mb-1"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2l4 6H2l4-6z" fill="currentColor"/></svg> 2.4%</span>
+            </div>
+            <div class="w-full h-2 bg-ivy-100 rounded-full overflow-hidden"><div class="h-full bg-ivy-400 rounded-full" style="width:72%"></div></div>
+            <p class="text-xs text-warm-500 mt-2">Target: 15% for 180-day payback</p>
+          </div>
+          <!-- Image Card -->
+          <div class="bg-white rounded-2xl border border-ivy-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+            <img src="https://picsum.photos/seed/ivycard/400/180" alt="Preview" class="w-full h-36 object-cover">
+            <div class="p-5">
+              <h3 class="font-medium text-warm-800 mb-1">Image Card</h3>
+              <p class="text-sm text-warm-500 leading-relaxed mb-4">Cards with images, perfect for content galleries and media showcases.</p>
+              <div class="flex gap-2">
+                <button class="px-4 py-2 bg-ivy-500 text-white rounded-lg text-xs font-medium hover:bg-ivy-600 transition-colors">View</button>
+                <button class="px-4 py-2 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium hover:bg-ivy-100 transition-colors">Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ DATA TABLES ════════════ -->
+      <section id="tables" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="3" width="7" height="5" rx="1" fill="#7cb342" opacity="0.15" stroke="#7cb342" stroke-width="1"/><rect x="11" y="3" width="7" height="5" rx="1" fill="none" stroke="#7cb342" stroke-width="1"/><rect x="2" y="10" width="7" height="5" rx="1" fill="none" stroke="#7cb342" stroke-width="1"/><rect x="11" y="10" width="7" height="5" rx="1" fill="none" stroke="#7cb342" stroke-width="1"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Data Tables</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 shadow-sm overflow-hidden">
+          <!-- Table toolbar -->
+          <div class="px-6 py-4 border-b border-ivy-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-warm-300" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+              <input type="text" placeholder="Search..." class="pl-9 pr-4 py-2 border border-warm-200 rounded-lg text-sm w-56 focus:border-ivy-400 outline-none">
+            </div>
+            <div class="flex gap-2">
+              <button class="px-4 py-2 bg-white border border-warm-200 rounded-lg text-sm text-warm-600 hover:bg-ivy-50 transition-colors">Export</button>
+              <button class="px-4 py-2 bg-ivy-500 text-white rounded-lg text-sm font-medium hover:bg-ivy-600 transition-colors">+ Add New</button>
+            </div>
+          </div>
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-ivy-100 bg-ivy-50/50">
+                  <th class="text-left px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">Creative</th>
+                  <th class="text-left px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">Format</th>
+                  <th class="text-right px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">CTR</th>
+                  <th class="text-right px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">CVR</th>
+                  <th class="text-right px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">CPI</th>
+                  <th class="text-right px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">D7 ROAS</th>
+                  <th class="text-center px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider">Status</th>
+                  <th class="text-right px-6 py-3 font-medium text-warm-500 text-xs uppercase tracking-wider"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-ivy-50 hover:bg-ivy-50/30 transition-colors">
+                  <td class="px-6 py-3.5 font-medium text-warm-800">Merge Magic</td>
+                  <td class="px-6 py-3.5 text-warm-500">Video (16:9)</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">3.8%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">12.5%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">$1.85</td>
+                  <td class="px-6 py-3.5 text-right font-medium text-green-600">142%</td>
+                  <td class="px-6 py-3.5 text-center"><span class="px-2.5 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">Active</span></td>
+                  <td class="px-6 py-3.5 text-right"><button class="text-warm-400 hover:text-ivy-600 transition-colors text-xs">Edit</button></td>
+                </tr>
+                <tr class="border-b border-ivy-50 bg-ivy-50/20 hover:bg-ivy-50/40 transition-colors">
+                  <td class="px-6 py-3.5 font-medium text-warm-800">Puzzle Bliss</td>
+                  <td class="px-6 py-3.5 text-warm-500">Playable (HTML5)</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">4.5%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">15.2%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">$1.42</td>
+                  <td class="px-6 py-3.5 text-right font-medium text-green-600">165%</td>
+                  <td class="px-6 py-3.5 text-center"><span class="px-2.5 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">Active</span></td>
+                  <td class="px-6 py-3.5 text-right"><button class="text-warm-400 hover:text-ivy-600 transition-colors text-xs">Edit</button></td>
+                </tr>
+                <tr class="border-b border-ivy-50 hover:bg-ivy-50/30 transition-colors">
+                  <td class="px-6 py-3.5 font-medium text-warm-800">Word Crush</td>
+                  <td class="px-6 py-3.5 text-warm-500">Banner</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">2.1%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">9.8%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">$2.10</td>
+                  <td class="px-6 py-3.5 text-right font-medium text-amber-600">98%</td>
+                  <td class="px-6 py-3.5 text-center"><span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-medium">Paused</span></td>
+                  <td class="px-6 py-3.5 text-right"><button class="text-warm-400 hover:text-ivy-600 transition-colors text-xs">Edit</button></td>
+                </tr>
+                <tr class="hover:bg-ivy-50/30 transition-colors">
+                  <td class="px-6 py-3.5 font-medium text-warm-800">Bubble Pop</td>
+                  <td class="px-6 py-3.5 text-warm-500">Interstitial</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">6.2%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">7.5%</td>
+                  <td class="px-6 py-3.5 text-right text-warm-700">$0.95</td>
+                  <td class="px-6 py-3.5 text-right font-medium text-red-500">52%</td>
+                  <td class="px-6 py-3.5 text-center"><span class="px-2.5 py-1 bg-red-50 text-red-500 rounded-full text-xs font-medium">Stopped</span></td>
+                  <td class="px-6 py-3.5 text-right"><button class="text-warm-400 hover:text-ivy-600 transition-colors text-xs">Edit</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination in table -->
+          <div class="px-6 py-3 border-t border-ivy-100 flex items-center justify-between text-sm">
+            <span class="text-warm-500">Showing 1-4 of 24 results</span>
+            <div class="flex gap-1">
+              <button class="w-8 h-8 rounded-lg border border-warm-200 flex items-center justify-center text-warm-400 hover:bg-ivy-50 transition-colors">&laquo;</button>
+              <button class="w-8 h-8 rounded-lg bg-ivy-500 text-white flex items-center justify-center text-xs font-medium">1</button>
+              <button class="w-8 h-8 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">2</button>
+              <button class="w-8 h-8 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">3</button>
+              <button class="w-8 h-8 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">&raquo;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ NAVIGATION ════════════ -->
+      <section id="nav-components" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M6 8h8M6 12h5" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Navigation</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Tabs -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6">
+            <p class="text-sm font-medium text-warm-700 mb-4">Tabs</p>
+            <div class="flex border-b border-ivy-100 gap-1 mb-4">
+              <button class="px-4 py-2.5 text-sm font-medium text-ivy-600 border-b-2 border-ivy-500 -mb-px">Overview</button>
+              <button class="px-4 py-2.5 text-sm text-warm-500 hover:text-warm-700 transition-colors">Analytics</button>
+              <button class="px-4 py-2.5 text-sm text-warm-500 hover:text-warm-700 transition-colors">Settings</button>
+              <button class="px-4 py-2.5 text-sm text-warm-500 hover:text-warm-700 transition-colors">Billing</button>
+            </div>
+            <p class="text-sm text-warm-500">Tab content area — active tab is highlighted with an ivy-green bottom border.</p>
+          </div>
+          <!-- Breadcrumbs -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6">
+            <p class="text-sm font-medium text-warm-700 mb-4">Breadcrumbs</p>
+            <nav class="flex items-center gap-2 text-sm mb-4">
+              <a href="#" class="text-warm-500 hover:text-ivy-600 transition-colors">Home</a>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#a5d6a7" stroke-width="2"><path d="M4.5 2l4 4-4 4"/></svg>
+              <a href="#" class="text-warm-500 hover:text-ivy-600 transition-colors">Campaigns</a>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#a5d6a7" stroke-width="2"><path d="M4.5 2l4 4-4 4"/></svg>
+              <span class="text-ivy-600 font-medium">AC 3.0 ARO Series</span>
+            </nav>
+          </div>
+          <!-- Pagination standalone -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 md:col-span-2">
+            <p class="text-sm font-medium text-warm-700 mb-4">Pagination</p>
+            <div class="flex items-center justify-center gap-1">
+              <button class="w-9 h-9 rounded-lg border border-warm-200 flex items-center justify-center text-warm-400 hover:bg-ivy-50 transition-colors">&laquo;</button>
+              <button class="w-9 h-9 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">1</button>
+              <button class="w-9 h-9 rounded-lg bg-ivy-500 text-white flex items-center justify-center text-sm font-medium">2</button>
+              <button class="w-9 h-9 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">3</button>
+              <span class="w-9 h-9 flex items-center justify-center text-warm-400 text-sm">...</span>
+              <button class="w-9 h-9 rounded-lg border border-warm-200 flex items-center justify-center text-warm-600 hover:bg-ivy-50 transition-colors">12</button>
+              <button class="w-9 h-9 rounded-lg border border-warm-200 flex items-center justify-center text-warm-400 hover:bg-ivy-50 transition-colors">&raquo;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ ALERTS & BADGES ════════════ -->
+      <section id="alerts" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M10 6v5M10 14h0" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Alerts &amp; Badges</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Alerts -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-3">
+            <p class="text-sm font-medium text-warm-700 mb-3">Alerts &amp; Notifications</p>
+            <div class="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-xl text-sm">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#689f38" stroke-width="2" class="mt-0.5 flex-shrink-0"><circle cx="9" cy="9" r="7"/><path d="M6 9l2 2 4-4"/></svg>
+              <div><p class="font-medium text-green-800">Success</p><p class="text-green-700 text-xs mt-0.5">Campaign has been successfully launched with 90-day attribution window.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#d97706" stroke-width="2" class="mt-0.5 flex-shrink-0"><path d="M9 6v4M9 13h0"/><circle cx="9" cy="9" r="7"/></svg>
+              <div><p class="font-medium text-amber-800">Warning</p><p class="text-amber-700 text-xs mt-0.5">Budget utilization at 92%. Consider increasing daily cap.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-sm">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#dc2626" stroke-width="2" class="mt-0.5 flex-shrink-0"><circle cx="9" cy="9" r="7"/><path d="M9 5v5M9 12.5h0"/></svg>
+              <div><p class="font-medium text-red-800">Error</p><p class="text-red-700 text-xs mt-0.5">Conversion tracking disconnected. Firebase events not received.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#2563eb" stroke-width="2" class="mt-0.5 flex-shrink-0"><circle cx="9" cy="9" r="7"/><path d="M9 5v4M9 12.5h0"/></svg>
+              <div><p class="font-medium text-blue-800">Info</p><p class="text-blue-700 text-xs mt-0.5">New tROAS target of 15% will take effect in the next learning phase.</p></div>
+            </div>
+          </div>
+          <!-- Badges & Tags -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-4">
+            <p class="text-sm font-medium text-warm-700 mb-3">Badges &amp; Tags</p>
+            <div>
+              <p class="text-xs text-warm-500 mb-2">Status Badges</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 bg-green-50 text-green-600 rounded-full text-xs font-medium">Active</span>
+                <span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-medium">Paused</span>
+                <span class="px-2.5 py-1 bg-red-50 text-red-500 rounded-full text-xs font-medium">Stopped</span>
+                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">Learning</span>
+                <span class="px-2.5 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-medium">Draft</span>
+                <span class="px-2.5 py-1 bg-warm-100 text-warm-600 rounded-full text-xs font-medium">Archived</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-500 mb-2">Tags / Chips</p>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-3 py-1.5 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium border border-ivy-200">AC 3.0</span>
+                <span class="px-3 py-1.5 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium border border-ivy-200">North America</span>
+                <span class="px-3 py-1.5 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium border border-ivy-200">IAA</span>
+                <span class="px-3 py-1.5 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium border border-ivy-200">ARO</span>
+                <span class="px-3 py-1.5 bg-ivy-50 text-ivy-700 rounded-lg text-xs font-medium border border-ivy-200 cursor-pointer hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-colors">90d Window &times;</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-warm-500 mb-2">Notification Dot &amp; Counter</p>
+              <div class="flex items-center gap-4">
+                <div class="relative"><span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute -top-0.5 -right-0.5"></span><span class="text-sm text-warm-700">Notifications</span></div>
+                <span class="px-2 py-0.5 bg-ivy-500 text-white rounded-full text-xs font-medium">8</span>
+                <span class="px-2 py-0.5 bg-red-500 text-white rounded-full text-xs font-medium">99+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ PROGRESS & STATS ════════════ -->
+      <section id="progress" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M10 3a7 7 0 0 1 5.5 11" stroke="#7cb342" stroke-width="2" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Progress &amp; Stats</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Progress Bars -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-5">
+            <p class="text-sm font-medium text-warm-700">Progress Bars</p>
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-warm-700">Campaign Budget</span><span class="text-warm-500">$4,250 / $5,000</span></div>
+              <div class="w-full h-2.5 bg-ivy-100 rounded-full overflow-hidden"><div class="h-full bg-ivy-500 rounded-full transition-all" style="width:85%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-warm-700">D7 ROAS Target</span><span class="text-green-600">18.2% / 15%</span></div>
+              <div class="w-full h-2.5 bg-ivy-100 rounded-full overflow-hidden"><div class="h-full bg-green-500 rounded-full transition-all" style="width:100%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-warm-700">Learning Phase</span><span class="text-amber-600">65%</span></div>
+              <div class="w-full h-2.5 bg-ivy-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full transition-all" style="width:65%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="text-warm-700">Onboarding</span><span class="text-warm-400">37%</span></div>
+              <div class="w-full h-2.5 bg-ivy-100 rounded-full overflow-hidden"><div class="h-full bg-warm-300 rounded-full transition-all" style="width:37%"></div></div>
+            </div>
+            <!-- Steps indicator -->
+            <div>
+              <p class="text-xs text-warm-500 mb-3">Step Indicator</p>
+              <div class="flex items-center gap-0">
+                <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-ivy-500 text-white flex items-center justify-center text-xs font-medium">1</div><span class="text-xs text-ivy-600 font-medium">Setup</span></div>
+                <div class="w-8 h-px bg-ivy-300 mx-2"></div>
+                <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-ivy-500 text-white flex items-center justify-center text-xs font-medium">2</div><span class="text-xs text-ivy-600 font-medium">Configure</span></div>
+                <div class="w-8 h-px bg-ivy-200 mx-2"></div>
+                <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-ivy-100 text-ivy-400 flex items-center justify-center text-xs font-medium">3</div><span class="text-xs text-warm-400">Launch</span></div>
+                <div class="w-8 h-px bg-ivy-200 mx-2"></div>
+                <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-ivy-100 text-ivy-400 flex items-center justify-center text-xs font-medium">4</div><span class="text-xs text-warm-400">Monitor</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Stat Cards -->
+          <div class="space-y-4">
+            <p class="text-sm font-medium text-warm-700">Stat / KPI Cards</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-white rounded-xl border border-ivy-100 p-4">
+                <p class="text-xs text-warm-500 mb-1">Total Installs</p>
+                <p class="text-2xl font-semibold text-warm-800">48.2<span class="text-sm text-warm-400">K</span></p>
+                <p class="text-xs text-green-600 flex items-center gap-1 mt-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4 6H1l4-6z" fill="currentColor"/></svg> +12.3%</p>
+              </div>
+              <div class="bg-white rounded-xl border border-ivy-100 p-4">
+                <p class="text-xs text-warm-500 mb-1">Avg. CPI</p>
+                <p class="text-2xl font-semibold text-warm-800">$1.85</p>
+                <p class="text-xs text-red-500 flex items-center gap-1 mt-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 9l4-6H1l4 6z" fill="currentColor"/></svg> +4.1%</p>
+              </div>
+              <div class="bg-white rounded-xl border border-ivy-100 p-4">
+                <p class="text-xs text-warm-500 mb-1">D7 Retention</p>
+                <p class="text-2xl font-semibold text-warm-800">24.8<span class="text-sm text-warm-400">%</span></p>
+                <p class="text-xs text-green-600 flex items-center gap-1 mt-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4 6H1l4-6z" fill="currentColor"/></svg> +3.2%</p>
+              </div>
+              <div class="bg-white rounded-xl border border-ivy-100 p-4">
+                <p class="text-xs text-warm-500 mb-1">D7 ROAS</p>
+                <p class="text-2xl font-semibold text-ivy-600">18.2<span class="text-sm text-ivy-400">%</span></p>
+                <p class="text-xs text-green-600 flex items-center gap-1 mt-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1l4 6H1l4-6z" fill="currentColor"/></svg> +2.4%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ ACCORDION ════════════ -->
+      <section id="accordion" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 7h10M5 13h10" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Accordion</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 divide-y divide-ivy-100">
+          <details class="group" open>
+            <summary class="px-6 py-4 cursor-pointer list-none flex items-center justify-between hover:bg-ivy-50/50 transition-colors">
+              <span class="font-medium text-warm-800">What is AC 3.0 ARO?</span>
+              <svg class="group-open:rotate-180 transition-transform" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7cb342" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="px-6 pb-4 text-sm text-warm-600 leading-relaxed">
+              AC 3.0 (tROAS) with ARO (Ad Revenue Optimization) optimizes for ad revenue return. It uses Firebase's <code class="px-1.5 py-0.5 bg-ivy-50 text-ivy-700 rounded text-xs">ad_impression_revenue</code> events with a 90-day attribution window to find high-LTV players who generate consistent IAA revenue over time.
+            </div>
+          </details>
+          <details class="group">
+            <summary class="px-6 py-4 cursor-pointer list-none flex items-center justify-between hover:bg-ivy-50/50 transition-colors">
+              <span class="font-medium text-warm-800">When should I use the Taichi strategy?</span>
+              <svg class="group-open:rotate-180 transition-transform" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7cb342" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="px-6 pb-4 text-sm text-warm-600 leading-relaxed">
+              Use Taichi when you have diverse creative types (core gameplay + minigames) competing for budget in the same campaign. Physically isolate them into separate Campaigns to prevent the high-CTR minigame assets from consuming all budget meant for high-retention core gameplay assets.
+            </div>
+          </details>
+          <details class="group">
+            <summary class="px-6 py-4 cursor-pointer list-none flex items-center justify-between hover:bg-ivy-50/50 transition-colors">
+              <span class="font-medium text-warm-800">What is the ideal D7 ROAS for 365-day payback?</span>
+              <svg class="group-open:rotate-180 transition-transform" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7cb342" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+            </summary>
+            <div class="px-6 pb-4 text-sm text-warm-600 leading-relaxed">
+              For a 365-day payback model, D7 ROAS of <strong>18%</strong> is achievable with D7 retention at 25-30% and D28 retention above 10%. The tROAS target in Google Ads should be set at 12-15% with a 90-day attribution window to allow competitive bidding.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ MODAL ════════════ -->
+      <section id="modal" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Modal Dialog</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-6">
+          <p class="text-sm text-warm-500 mb-4">Click the button to open a demo modal. The overlay includes backdrop blur.</p>
+          <button onclick="document.getElementById('demo-modal').classList.add('active')" class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm hover:bg-ivy-600 active:scale-[0.98] transition-all">Open Modal</button>
+        </div>
+      </section>
+
+      <!-- Demo Modal -->
+      <div id="demo-modal" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="modal-content">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="text-lg font-medium text-warm-800">Confirm Action</h3>
+            <button onclick="document.getElementById('demo-modal').classList.remove('active')" class="w-8 h-8 rounded-lg hover:bg-ivy-50 flex items-center justify-center text-warm-400 hover:text-warm-600 transition-colors">&times;</button>
+          </div>
+          <p class="text-sm text-warm-600 leading-relaxed mb-6">Are you sure you want to switch this campaign to 90-day attribution window? The learning phase will reset and may cause 3-5 days of CPI fluctuation.</p>
+          <div class="flex gap-3 justify-end">
+            <button onclick="document.getElementById('demo-modal').classList.remove('active')" class="px-5 py-2.5 bg-white border border-warm-200 text-warm-600 rounded-lg text-sm font-medium hover:bg-ivy-50 transition-colors">Cancel</button>
+            <button onclick="document.getElementById('demo-modal').classList.remove('active')" class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg text-sm font-medium hover:bg-ivy-600 transition-colors">Confirm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ EMPTY STATE ════════════ -->
+      <section id="empty-state" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="5" width="14" height="11" rx="2" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M7 10h6" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Empty State</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-12 text-center">
+          <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-ivy-50 flex items-center justify-center">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#a5d6a7" stroke-width="1.5"><circle cx="16" cy="16" r="12"/><path d="M16 10v7M16 22h0"/></svg>
+          </div>
+          <h3 class="text-lg font-medium text-warm-800 mb-2">No campaigns yet</h3>
+          <p class="text-sm text-warm-500 max-w-sm mx-auto mb-6">Get started by creating your first Google Ads App Campaign. We'll guide you through the setup process.</p>
+          <button class="px-5 py-2.5 bg-ivy-500 text-white rounded-lg font-medium text-sm hover:bg-ivy-600 active:scale-[0.98] transition-all inline-flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+            Create Campaign
+          </button>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ SKELETON LOADERS ════════════ -->
+      <section id="skeleton" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="#7cb342" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Skeleton Loaders</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          <!-- Card skeleton -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-4">
+            <p class="text-sm font-medium text-warm-700 mb-2">Card Skeleton</p>
+            <div class="skeleton h-40 w-full rounded-xl"></div>
+            <div class="skeleton h-4 w-3/4 rounded"></div>
+            <div class="skeleton h-3 w-full rounded"></div>
+            <div class="skeleton h-3 w-2/3 rounded"></div>
+          </div>
+          <!-- Table skeleton -->
+          <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-3">
+            <p class="text-sm font-medium text-warm-700 mb-2">Table Row Skeleton</p>
+            <div class="flex gap-4"><div class="skeleton h-8 w-16 rounded"></div><div class="skeleton h-8 w-24 rounded"></div><div class="skeleton h-8 w-20 rounded"></div><div class="skeleton h-8 w-16 rounded"></div></div>
+            <div class="flex gap-4"><div class="skeleton h-6 w-16 rounded"></div><div class="skeleton h-6 w-32 rounded"></div><div class="skeleton h-6 w-24 rounded"></div><div class="skeleton h-6 w-14 rounded"></div></div>
+            <div class="flex gap-4"><div class="skeleton h-6 w-16 rounded"></div><div class="skeleton h-6 w-28 rounded"></div><div class="skeleton h-6 w-20 rounded"></div><div class="skeleton h-6 w-14 rounded"></div></div>
+            <div class="flex gap-4"><div class="skeleton h-6 w-16 rounded"></div><div class="skeleton h-6 w-36 rounded"></div><div class="skeleton h-6 w-24 rounded"></div><div class="skeleton h-6 w-14 rounded"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ AVATARS ════════════ -->
+      <section id="avatars" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5" fill="none" stroke="#7cb342" stroke-width="1.5"/><path d="M3 17c0-4 3-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Avatars</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-6 space-y-4">
+          <p class="text-sm font-medium text-warm-700 mb-3">Avatar Sizes &amp; Groups</p>
+          <div class="flex items-end gap-4 flex-wrap">
+            <img src="https://picsum.photos/seed/ava1/80/80" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+            <img src="https://picsum.photos/seed/ava2/80/80" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+            <img src="https://picsum.photos/seed/ava3/80/80" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+            <img src="https://picsum.photos/seed/ava4/80/80" class="w-6 h-6 rounded-full object-cover border border-white shadow-sm" alt="Avatar">
+            <!-- Initials avatar -->
+            <div class="w-12 h-12 rounded-full bg-ivy-100 text-ivy-600 flex items-center justify-center text-sm font-medium border-2 border-white shadow-sm">HK</div>
+            <!-- Avatar group -->
+            <div class="flex -space-x-2">
+              <img src="https://picsum.photos/seed/ava5/60/60" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+              <img src="https://picsum.photos/seed/ava6/60/60" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+              <img src="https://picsum.photos/seed/ava7/60/60" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm" alt="Avatar">
+              <div class="w-9 h-9 rounded-full bg-ivy-500 text-white flex items-center justify-center text-xs font-medium border-2 border-white shadow-sm">+5</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ FILE UPLOAD ════════════ -->
+      <section id="upload" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3v10M6 7l4-4 4 4" fill="none" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" fill="none" stroke="#7cb342" stroke-width="1.5"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">File Upload</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-6">
+          <p class="text-sm font-medium text-warm-700 mb-4">Upload Area</p>
+          <div class="border-2 border-dashed border-ivy-200 rounded-xl p-10 text-center hover:border-ivy-400 hover:bg-ivy-50/50 transition-all cursor-pointer">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-ivy-50 flex items-center justify-center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7cb342" stroke-width="1.5"><path d="M12 4v12M8 8l4-4 4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+            </div>
+            <p class="text-sm text-warm-700 font-medium">Drop files here or <span class="text-ivy-600">browse</span></p>
+            <p class="text-xs text-warm-500 mt-1">CSV, XLSX, or JSON up to 50MB</p>
+          </div>
+          <!-- Uploaded file item -->
+          <div class="mt-4 flex items-center gap-3 p-3 bg-ivy-50 rounded-lg border border-ivy-100">
+            <div class="w-9 h-9 rounded-lg bg-white border border-ivy-200 flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7cb342" stroke-width="1.5"><rect x="2" y="1" width="12" height="14" rx="2"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-warm-800 truncate">ad_performance_report.csv</p>
+              <p class="text-xs text-warm-500">2.4 MB · Uploaded just now</p>
+            </div>
+            <button class="text-warm-400 hover:text-red-500 transition-colors">&times;</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3"><svg width="100%" height="24" viewBox="0 0 1200 24" preserveAspectRatio="none"><use href="#vine-h"/></svg></div>
+
+      <!-- ════════════ DIVIDERS ════════════ -->
+      <section id="dividers" class="reveal">
+        <div class="flex items-center gap-2 mb-6">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 10h16" stroke="#7cb342" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 class="text-2xl font-medium text-warm-800">Ivy Dividers &amp; Decorations</h2>
+        </div>
+        <div class="bg-white rounded-2xl border border-ivy-100 p-8 space-y-10">
+          <div>
+            <p class="text-xs text-warm-500 mb-3">Vine Horizontal Divider (default)</p>
+            <svg width="100%" height="28" viewBox="0 0 1200 28" preserveAspectRatio="none"><use href="#vine-h"/></svg>
+          </div>
+          <div>
+            <p class="text-xs text-warm-500 mb-3">Gradient Line Divider</p>
+            <div class="vine-divider"></div>
+          </div>
+          <div>
+            <p class="text-xs text-warm-500 mb-3">Leaf Cluster Decoration</p>
+            <div class="flex justify-center gap-4">
+              <svg width="40" height="40" viewBox="0 0 40 40"><use href="#ivy-cluster" x="0" y="0" transform="scale(1.4)"/></svg>
+              <svg width="32" height="32" viewBox="0 0 40 40"><use href="#ivy-cluster" x="4" y="2" transform="scale(1.1)"/></svg>
+              <svg width="48" height="48" viewBox="0 0 40 40"><use href="#ivy-cluster" x="-2" y="0" transform="scale(1.6)"/></svg>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-warm-500 mb-3">Section Separator with Leaves</p>
+            <div class="flex items-center gap-4">
+              <div class="flex-1 h-px bg-gradient-to-r from-transparent via-ivy-200 to-transparent"></div>
+              <svg width="24" height="24" viewBox="0 0 24 24"><use href="#ivy-leaf" x="0" y="3"/></svg>
+              <div class="flex-1 h-px bg-gradient-to-r from-transparent via-ivy-200 to-transparent"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer class="mt-20 py-12 border-t border-ivy-100 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <svg width="100%" height="20" viewBox="0 0 1200 20" preserveAspectRatio="none" class="mb-6"><use href="#vine-h"/></svg>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-warm-500">
+      <div class="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24"><use href="#ivy-leaf" x="0" y="2"/></svg>
+        <span>IVYMOBILE Design System v1.0</span>
+      </div>
+      <div class="flex gap-6">
+        <span>Outfit Typeface</span>
+        <span>Tailwind CSS</span>
+        <span>20+ Components</span>
+        <span>Responsive</span>
+      </div>
+      <span class="text-warm-400">Made with reasonix by ivymobile Hosea</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════ SCRIPTS ════════════ -->
+<script>
+  // Scroll reveal observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Sidebar active link tracking
+  const sections = document.querySelectorAll('section[id]');
+  const sidebarLinks = document.querySelectorAll('.sidebar a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 150) current = s.getAttribute('id'); });
+    sidebarLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+  });
+
+  // Close mobile menu on link click
+  document.querySelectorAll('#mobile-menu a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+  });
+</script>
+</body>
+</html>
