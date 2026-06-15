@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android 游戏底层优化官方建议 — IVYMOBILE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8faf7;
+  --paper: #ffffff;
+  --ink: #292524;
+  --muted: #78716c;
+  --muted-soft: #a8a29e;
+  --line: #e8f5e9;
+  --line-strong: #c8e6c9;
+  --ivy-50: #f6faf3;
+  --ivy-100: #e8f5e9;
+  --ivy-200: #c8e6c9;
+  --ivy-300: #a5d6a7;
+  --ivy-400: #81c784;
+  --ivy-500: #7cb342;
+  --ivy-600: #689f38;
+  --ivy-700: #558b2f;
+  --ivy-800: #33691e;
+  --warm-50: #fafaf9;
+  --warm-100: #f5f5f4;
+  --warm-200: #e7e5e4;
+  --warm-300: #d6d3d1;
+  --warm-500: #78716c;
+  --warm-700: #44403c;
+  --warm-800: #292524;
+  --sky: #4fc3f7;
+  --sky-soft: #e1f5fe;
+  --amber: #a76516;
+  --amber-soft: #fff3df;
+  --coral: #a7443e;
+  --coral-soft: #fae9e7;
+  --violet: #635099;
+  --violet-soft: #f0ecfa;
+  --shadow: 0 16px 36px rgba(36, 48, 42, 0.08);
+  --shadow-soft: 0 8px 22px rgba(36, 48, 42, 0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(248,250,247,0.98) 34%, #f8faf7 100%),
+    repeating-linear-gradient(90deg, rgba(124,179,66,0.045) 0, rgba(124,179,66,0.045) 1px, transparent 1px, transparent 72px);
+  color: var(--ink);
+  font-family: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(124,179,66,0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%);
+}
+body > * { position: relative; z-index: 1; }
+a { color: var(--ivy-700); text-underline-offset: 3px; }
+a:hover { color: var(--ivy-500); }
+code, pre, .formula {
+  font-family: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+}
+code {
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  border: 1px solid var(--ivy-100);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ivy-200); border-radius: 999px; }
+*:focus-visible { outline: 2px solid var(--ivy-500); outline-offset: 2px; border-radius: 4px; }
+
+nav, .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.topbar { padding: 0; display: block; }
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+nav .logo, .brand {
+  color: var(--ivy-700);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+nav .logo { font-family: 'Geist Mono', monospace; font-size: 0.82rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ivy-100);
+  color: var(--ivy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ivy-200);
+}
+.nav-links, nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+nav a, .nav-links a, .topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+nav a:hover, .nav-links a:hover, .topbar a:hover { color: var(--ivy-600); }
+
+header.hero, .hero {
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.78) 70%, rgba(248,250,247,0) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+#hero {
+  min-height: min(760px, 76dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 78px;
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.72) 70%, rgba(248,250,247,0) 100%);
+}
+section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 0;
+}
+main { min-width: 0; }
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+}
+.shell section { width: 100%; padding: 30px; margin-bottom: 26px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+.toc {
+  position: sticky;
+  top: 86px;
+  height: max-content;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.toc-title, .hero-panel-title {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.toc a { display: block; padding: 7px 0; color: var(--muted); text-decoration: none; font-size: 0.88rem; border-bottom: 1px solid #edf1eb; }
+.toc a:last-child { border-bottom: 0; }
+
+.section-label, .section-kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivy-700);
+  background: var(--ivy-50);
+  border: 1px solid var(--ivy-100);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ivy-400);
+  opacity: 0.8;
+}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.16; }
+h1 { font-size: clamp(2.7rem, 6vw, 5.3rem); font-weight: 800; letter-spacing: -0.04em; margin: 18px 0; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 16px; }
+h3 { margin: 0 0 10px; font-weight: 700; }
+h4 { margin: 0 0 8px; font-weight: 700; }
+.accent, .accent-c, h1 .line:last-child, .hl, .hl-cyan, .success { color: var(--ivy-700) !important; }
+.accent-m, .hl-magenta, .violet { color: var(--violet) !important; }
+.accent-g { color: var(--ivy-600) !important; }
+.accent-a, .warn { color: var(--amber) !important; }
+.danger { color: var(--coral) !important; }
+.section-desc, .hero p, .hero-lead, .hero-sub, .muted, p { color: var(--muted); }
+.section-desc { font-size: 1.05rem; max-width: 720px; line-height: 1.75; margin-bottom: 36px; }
+
+.hero-badge, #hero .hero-badge, .pill, .tag, .tag-row span, .time-badge, .phase, .badge, .metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid var(--ivy-200);
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge.cyan, .badge.green, .tag, .tag-sky { background: var(--ivy-50); color: var(--ivy-700); border-color: var(--ivy-200); }
+.badge.magenta, .phase.violet, .tag-violet { background: var(--violet-soft); color: var(--violet); border-color: #d8d0ef; }
+.badge.amber, .tag-amber, .phase.amber { background: var(--amber-soft); color: var(--amber); border-color: #f2d8af; }
+.badge.coral, .phase.coral { background: var(--coral-soft); color: var(--coral); border-color: #efc6c2; }
+.badge.blue, .phase.blue { background: var(--sky-soft); color: #286b8f; border-color: #c6e5f2; }
+
+.grid-2, .grid-3, .grid-4, .metric-grid, .hero-stats, .stat-row, .summary-grid, .audit-grid, .method-grid, .metrics-grid, .team-grid, .ref-grid, .source-grid, .signal-grid, .principle-grid, .vs-grid, .comp-grid, .hero-grid {
+  display: grid;
+  gap: 20px;
+}
+.grid-2, .compare-grid, .vs-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3, .metric-grid, .method-grid, .signal-grid, .comp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4, .hero-stats, .stat-row, .metrics-grid, .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .quote-box, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item, .flow-node {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 24px; }
+.glass-card:hover, .metric-tile:hover, .source-item:hover, .deep-link-card:hover, .comp-card:hover, .team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ivy-200) !important;
+  box-shadow: 0 14px 34px rgba(85,139,47,0.12);
+}
+.accent-cyan, .accent-green, .natural, .social { border-left: 3px solid var(--ivy-500) !important; }
+.accent-magenta, .video, .reward { border-left: 3px solid var(--violet) !important; }
+.accent-amber, .feed { border-left: 3px solid var(--amber) !important; }
+.accent-coral, .ads, .preinstall { border-left: 3px solid var(--coral) !important; }
+
+.card-icon, .channel-icon, .comp-icon, .signal-num, .pnum, .audit-index, .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  background: var(--ivy-50) !important;
+  color: var(--ivy-700) !important;
+  border: 1px solid var(--ivy-100);
+}
+.card-icon.magenta, .channel-icon.magenta, .comp-icon.magenta { background: var(--violet-soft) !important; color: var(--violet) !important; border-color: #d8d0ef; }
+.card-icon.amber, .channel-icon.amber, .comp-icon.amber { background: var(--amber-soft) !important; color: var(--amber) !important; border-color: #f2d8af; }
+.card-icon.coral, .channel-icon.coral, .comp-icon.coral { background: var(--coral-soft) !important; color: var(--coral) !important; border-color: #efc6c2; }
+.card-icon.cyan, .card-icon.green, .channel-icon.cyan, .channel-icon.green { background: var(--ivy-50) !important; color: var(--ivy-700) !important; }
+
+.metric-value, .stat-num, .hero-stat .stat-num, .val, .num, .value {
+  color: var(--ivy-700) !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.metric-value, .stat-num { font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.05; }
+.metric-label, .stat-label, .lbl, .signal span, .src-desc, .comp-subtitle, .channel-subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.glow-cyan, .glow-green { color: var(--ivy-700) !important; text-shadow: none !important; }
+.glow-magenta { color: var(--violet) !important; text-shadow: none !important; }
+.glow-coral { color: var(--coral) !important; text-shadow: none !important; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead, th { background: var(--ivy-50) !important; }
+th {
+  text-align: left;
+  padding: 14px 16px;
+  color: var(--ivy-700) !important;
+  border-bottom: 1px solid var(--ivy-100) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1eb !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0 !important; }
+tbody tr:hover td { background: var(--warm-50) !important; }
+
+.flow-row, .flow, .priority-stack, .pill-row, .metric-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1 1 180px;
+  min-width: 180px;
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+.step-num, .fn-label, .formula-label, .insight-label {
+  color: var(--ivy-700) !important;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.step-title, .fn-title, .channel-title, .comp-title { color: var(--ink); font-weight: 800; }
+.step-note { color: var(--muted) !important; font-size: 0.82rem; }
+.flow-arrow { color: var(--ivy-300); align-self: center; font-weight: 800; }
+
+.quote-box {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ivy-500) !important;
+  background: var(--ivy-50) !important;
+  color: var(--warm-700) !important;
+  box-shadow: none;
+  line-height: 1.75;
+}
+.chart-box canvas { max-width: 100%; }
+.chart-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deep-link-card, .back-link {
+  display: block;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 18px 20px;
+  color: var(--ink) !important;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.deep-link-inner { display: flex; align-items: center; gap: 16px; }
+.deep-link-title { display: block; color: var(--ivy-700) !important; font-weight: 800; margin-bottom: 4px; }
+.deep-link-sub { color: var(--muted); font-size: 0.86rem; }
+.deep-link-arrow { margin-left: auto; color: var(--ivy-500); }
+.compare-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { min-width: 58px; color: var(--muted); font-size: 0.78rem; }
+.bar-track { flex: 1; height: 8px; background: var(--ivy-100) !important; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--ivy-500) !important; }
+.bar-fill.us, .dot.us { background: var(--ivy-500) !important; }
+.bar-fill.br, .dot.br { background: var(--amber) !important; }
+.bar-pct { min-width: 44px; color: var(--warm-700); font-size: 0.78rem; font-weight: 700; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.timeline, .checklist { display: grid; gap: 14px; }
+.timeline-item, .framework-item, .method, .signal, .rec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.accordion-header { cursor: pointer; font-weight: 800; color: var(--ink); }
+.accordion-body { color: var(--muted); margin-top: 10px; }
+.formula-box, .formula { background: var(--ivy-50) !important; color: var(--warm-700) !important; border-color: var(--ivy-100) !important; }
+.shimmer-text { color: var(--ivy-700) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ivy-500); display: inline-block; }
+.scroll-hint { color: var(--muted-soft); font-size: 0.78rem; margin-top: 18px; }
+.animate-in, .reveal { opacity: 1 !important; transform: none !important; }
+footer, .footer {
+  margin-top: 40px;
+  padding: 36px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+}
+footer p, .footer p, .footnote, .footer-note { color: var(--muted) !important; }
+
+body.ivy-redirect {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 24px;
+}
+body.ivy-redirect p {
+  max-width: 520px;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+body.ivy-redirect a { font-weight: 800; color: var(--ivy-700); }
+
+@media (max-width: 980px) {
+  .shell, .hero-inner { grid-template-columns: 1fr; }
+  .toc { position: relative; top: 0; }
+  .grid-3, .grid-4, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .comp-grid, .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  nav, .topbar-inner { padding: 0 16px; min-height: 58px; }
+  nav .nav-links, .nav-links { display: none; }
+  section { width: min(100% - 32px, 1180px); padding: 48px 0; }
+  #hero { min-height: auto; padding-top: 54px; padding-bottom: 42px; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+  h2 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  .grid-2, .grid-3, .grid-4, .compare-grid, .chart-row, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid, .method-grid, .signal-grid, .comp-grid, .hero-grid { grid-template-columns: 1fr; }
+  .glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 18px; }
+  .deep-link-inner { align-items: flex-start; }
+}
+
+.site-footer {
+  margin-top: 44px !important;
+  padding: 32px 24px !important;
+  border-top: 1px solid var(--line, #e8f5e9) !important;
+  background: rgba(255,255,255,0.76) !important;
+  color: var(--muted, #78716c) !important;
+  text-align: center !important;
+}
+.site-footer p { margin: 0; color: var(--muted, #78716c) !important; }
+.site-footer p + p { margin-top: 8px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.footer-links a {
+  color: var(--ivy-700, #558b2f) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.footer-links a:hover { color: var(--ivy-500, #7cb342) !important; }
+.footer-brand { font-size: 0.78rem; letter-spacing: 0.04em; }
+.hosea-contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivy-700, #558b2f);
+  font-weight: 800;
+  cursor: help;
+  outline: none;
+}
+.contact-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px);
+  min-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--ivy-200, #c8e6c9);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(36,48,42,0.14);
+  color: var(--warm-700, #44403c);
+  font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 100;
+}
+.contact-popover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+.hosea-contact:hover .contact-popover,
+.hosea-contact:focus .contact-popover,
+.hosea-contact:focus-visible .contact-popover,
+.footer-brand:hover .contact-popover,
+.footer-brand:focus-within .contact-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+body.ivy-redirect { align-content: center; }
+body.ivy-redirect .site-footer {
+  width: min(520px, calc(100vw - 48px));
+  margin: 18px auto 0 !important;
+  border: 1px solid var(--line, #e8f5e9) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 8px 22px rgba(36,48,42,0.05));
+}
+@media (max-width: 720px) {
+  .site-footer { padding: 26px 16px !important; }
+  .footer-links { gap: 8px; font-size: 0.8rem; }
+  .contact-popover { min-width: 230px; white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+<nav>
+  <span class="logo">ENGINE OPTIMIZATION</span>
+  <div class="toc-links">
+    <a href="#summary">核心结论</a><a href="#android">Android官方</a><a href="#cocos">Cocos官方</a><a href="#unity">Unity官方</a><a href="#compare">横向对照</a><a href="#priority">落地优先级</a><a href="#sources">官网链接</a>
+  </div>
+  <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">&larr; 返回全案策略</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-badge">&#9670; ANDROID / COCOS CREATOR / UNITY · 官方资料汇总</div>
+  <h2>Android 游戏<span class="accent">底层优化</span>官方建议报告</h2>
+  <p class="section-desc" style="font-size:1.1rem;">基于 Android Developers、Cocos Creator、Unity 官方文档与技术文章，整理面向 Android 休闲手游的底层优化方向、引擎侧配置与落地优先级。</p>
+  <div class="hero-stat-row">
+    <div class="hero-stat"><div class="num cyan">先测量</div><div class="lbl">用官方 profiler 定位瓶颈，不靠肉眼判断</div></div>
+    <div class="hero-stat"><div class="num green">稳帧优先</div><div class="lbl">稳定 frame time 比追求峰值 FPS 更影响体验</div></div>
+    <div class="hero-stat"><div class="num amber">防崩溃</div><div class="lbl">内存、发热、广告黑屏和 LMK 是留存底线</div></div>
+    <div class="hero-stat"><div class="num magenta">分层配置</div><div class="lbl">高端拉表现，中端保平衡，低端保流畅稳定</div></div>
+  </div>
+</section>
+
+<section id="summary">
+  <span class="section-label">01 &nbsp; Core Conclusions</span>
+  <h2>核心<span class="accent">结论</span></h2>
+  <p class="section-desc">三方官方建议虽然出发点不同，但落到 Android 游戏底层优化时，方向高度一致：测量瓶颈、稳定帧率、管理热量、控制内存、减少无效渲染、按设备能力动态降级。</p>
+  <div class="grid-3">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <span class="badge cyan" style="margin-bottom:8px;">Android Developers</span>
+      <h3>系统级工具与动态调度</h3>
+      <p style="font-size:0.85rem;">Android 官方提供 AGI、APT、Perfetto、ADPF、Memory Advice、Game Mode 等工具和 API，核心是识别设备限制并在可持续性能区间运行。</p>
+    </div>
+    <div class="glass-card accent-green">
+      <div class="card-icon green">&#9670;</div>
+      <span class="badge green" style="margin-bottom:8px;">Cocos Creator</span>
+      <h3>轻量化、合批与 JSB 控制</h3>
+      <p style="font-size:0.85rem;">重点强调 Android Swappy、渲染后端选择、2D 合批、Native Profiler、减少 JS 与 C++ 跨语言调用，以及按需裁剪物理和渲染管线。</p>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <span class="badge magenta" style="margin-bottom:8px;">Unity</span>
+      <h3>资源、项目设置与移动图形管线</h3>
+      <p style="font-size:0.85rem;">从 Frame Pacing、包体、纹理、Mesh、Addressables、URP、Draw Call、透明 overdraw、后处理和物理系统入手。</p>
+    </div>
+  </div>
+  <div class="callout">对 IAA 休闲手游来说，底层优化的第一目标不是「画面最华丽」，而是「首局能顺畅开始、广告能稳定播放、低端机不被系统杀进程」。</div>
+</section>
+
+<section id="android">
+  <span class="section-label">02 &nbsp; Android Developers Official</span>
+  <h2>Android 开发者<span class="accent">官方建议</span></h2>
+  <p class="section-desc">Android 官方建议更偏系统层：先用工具发现瓶颈，再通过帧同步、热管理、内存建议、Game Mode 和图形 API 做动态优化。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>优化方向</th><th>官方建议</th><th>对游戏底层的含义</th></tr></thead>
+    <tbody>
+      <tr><td><strong>性能分析</strong></td><td>使用 Android GPU Inspector、Android Performance Tuner、Perfetto、CPU Profiler、Meminfo、Bug report。</td><td>把卡顿拆成 CPU、GPU、内存、加载、场景、机型等具体问题。</td></tr>
+      <tr><td><strong>帧率稳定</strong></td><td>使用 Swappy / Frame Pacing，让渲染节奏匹配屏幕刷新率。</td><td>减少 uneven frame 和 jank，稳定 frame time 比峰值 FPS 更关键。</td></tr>
+      <tr><td><strong>功耗与刷新率</strong></td><td>30/60 FPS 游戏不要盲目跑高刷新；刷新率高于游戏目标帧率会增加耗电。</td><td>休闲游戏在低端机和长会话里应优先 30/60 FPS 稳定运行。</td></tr>
+      <tr><td><strong>热管理</strong></td><td>使用 Android Thermal API / ADPF，根据设备温度、CPU、GPU 状态调整负载。</td><td>温度升高时主动降 FPS、粒子、分辨率和后处理，避免系统强制降频。</td></tr>
+      <tr><td><strong>内存管理</strong></td><td>使用 Memory Advice API、Perfetto、heapprofd、bugreport 分析内存和 LMK。</td><td>低端 Android 重点防 OOM、LMK、广告 SDK 播放前后的内存峰值。</td></tr>
+      <tr><td><strong>用户模式</strong></td><td>使用 Game Mode API 读取性能、省电或默认偏好。</td><td>性能模式开高画质，省电模式降帧、降特效、降低后台开销。</td></tr>
+      <tr><td><strong>图形 API</strong></td><td>Android 官方称 Vulkan 是当前 Android 主力图形 API，效率优于 OpenGL ES。</td><td>中高端设备优先 Vulkan，旧机型保留 GLES 兼容路径。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="cocos">
+  <span class="section-label">03 &nbsp; Cocos Creator Official</span>
+  <h2>Cocos Creator <span class="accent-g">官方建议</span></h2>
+  <p class="section-desc">Cocos 侧优化重点是 Android 构建配置、渲染合批、Native 性能分析、JSB 跨语言调用和系统裁剪。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>优化方向</th><th>官方建议</th><th>对 Android 游戏的含义</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Swappy</strong></td><td>Android Build Options 中支持 Enable Swappy，适用于 GLES 和 Vulkan。</td><td>建议开启，用于稳定帧率并减少不必要渲染。</td></tr>
+      <tr><td><strong>渲染后端</strong></td><td>Android 支持 Vulkan、GLES3、GLES2，多选时运行时按设备能力选择。</td><td>高端设备可走 Vulkan/GLES3，旧设备由 GLES 兜底。</td></tr>
+      <tr><td><strong>2D 合批</strong></td><td>相同可见性、材质、Blend/Depth 状态、纹理源和 sampler 类型才容易合批；节点树顺序会打断合批。</td><td>UI、Sprite、Label、Mask、Spine、DragonBones 要按合批规则管理，降低 Draw Call。</td></tr>
+      <tr><td><strong>Native Profiler</strong></td><td>Native Performance Profiler 可统计 FPS、render time、Draw Call、三角形、2D batch、纹理显存等。</td><td>Android 真机要看 native 数据，不只看编辑器预览。</td></tr>
+      <tr><td><strong>JSB 调用</strong></td><td>Cocos 官方通过共享内存、参数复用、属性缓存、节点同步、对象池减少 JS 与 C++ 调用开销。</td><td>业务代码避免每帧大量跨 JSB 读写节点属性或 native 接口。</td></tr>
+      <tr><td><strong>渲染管线</strong></td><td>Cocos 3.8.4+ CRP 支持定制渲染流程，移除不需要的流程以降低开销。</td><td>休闲游戏可裁剪不用的后处理、阴影、复杂光照和多余 pass。</td></tr>
+      <tr><td><strong>物理系统</strong></td><td>不需要物理可关闭；仅需碰撞可用 Builtin；native 平台高性能物理可选 PhysX，但包体更大。</td><td>2D 休闲游戏优先轻量碰撞或关闭重物理，降低包体和 CPU 压力。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="unity">
+  <span class="section-label">04 &nbsp; Unity Official</span>
+  <h2>Unity <span class="accent-m">官方建议</span></h2>
+  <p class="section-desc">Unity 侧优化覆盖更广：Android Frame Pacing、分发包体、资源导入、纹理与 Mesh、Addressables、URP、Draw Call、透明 overdraw、后处理和物理。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>优化方向</th><th>官方建议</th><th>对 Android 游戏的含义</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Frame Pacing</strong></td><td>开启 <code>PlayerSettings.Android.optimizedFramePacing</code>，让帧分布更均匀。</td><td>减少帧时间波动，让操作和广告转场更平滑。</td></tr>
+      <tr><td><strong>项目设置</strong></td><td>关闭不用的 Accelerometer、无用 Quality Level、不支持平台的 Auto Graphics API 和 Target Architectures。</td><td>减少无效开销、Shader 变体、包体和初始化负担。</td></tr>
+      <tr><td><strong>物理</strong></td><td>不用物理时关闭 Auto Simulation、Auto Sync Transforms。</td><td>消除、方块、轻量益智类游戏可明显减少无效 CPU 开销。</td></tr>
+      <tr><td><strong>纹理</strong></td><td>降低 Max Size、使用平台压缩、做图集、关闭 Read/Write、关闭 UI/2D 不需要的 MipMap。</td><td>纹理通常是内存大头，低端 Android 需要重点压显存和加载峰值。</td></tr>
+      <tr><td><strong>压缩格式</strong></td><td>Android 新设备可优先 ASTC；老设备可考虑 ETC2；必要时用 16-bit 纹理。</td><td>按目标机型做纹理分级，避免一套高清资源压垮低端机。</td></tr>
+      <tr><td><strong>Mesh</strong></td><td>压缩 Mesh，关闭 Read/Write、Rig、BlendShape、Normal、Tangent 等不需要的导入项，控制面数。</td><td>降低包体、内存和 GPU 压力，尤其适合大量装饰物或 Meta 场景。</td></tr>
+      <tr><td><strong>内容加载</strong></td><td>使用 Addressables / AssetBundles，把非代码资源拆成可异步或远程加载内容。</td><td>首包更小，低端机加载更稳，弱网下可分阶段进入体验。</td></tr>
+      <tr><td><strong>包体</strong></td><td>使用 Split APK by architecture、Split Application Binary、Compression、ProGuard Minification。</td><td>减少下载安装体积，但 ProGuard 需要测试避免误删依赖代码。</td></tr>
+      <tr><td><strong>图形</strong></td><td>移动端推荐使用 URP，控制 Draw Call、阴影、Camera 数量、透明 overdraw、反射探针和后处理。</td><td>低端机应关闭或弱化后处理、实时阴影、多 Camera 和复杂透明叠加。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="compare">
+  <span class="section-label">05 &nbsp; Cross-Comparison</span>
+  <h2>横向<span class="accent-a">对照</span></h2>
+  <p class="section-desc">如果把三方官方建议合并成一套 Android 游戏底层优化框架，可以分成系统层、引擎层、资源层、运行时策略四个部分。</p>
+  <div class="grid-4">
+    <div class="glass-card accent-cyan">
+      <span class="badge cyan" style="margin-bottom:10px;">系统层</span>
+      <h3>Android 工具和 API</h3>
+      <ul style="font-size:0.82rem;color:var(--muted);padding-left:16px;">
+        <li>AGI / Perfetto / APT</li>
+        <li>ADPF / Thermal API</li>
+        <li>Memory Advice / Game Mode</li>
+      </ul>
+    </div>
+    <div class="glass-card accent-green">
+      <span class="badge green" style="margin-bottom:10px;">引擎层</span>
+      <h3>Cocos / Unity 配置</h3>
+      <ul style="font-size:0.82rem;color:var(--muted);padding-left:16px;">
+        <li>Swappy / Frame Pacing</li>
+        <li>Vulkan / GLES 选择</li>
+        <li>URP / CRP / 渲染裁剪</li>
+      </ul>
+    </div>
+    <div class="glass-card accent-amber">
+      <span class="badge amber" style="margin-bottom:10px;">资源层</span>
+      <h3>包体与显存</h3>
+      <ul style="font-size:0.82rem;color:var(--muted);padding-left:16px;">
+        <li>纹理压缩和图集</li>
+        <li>Mesh 导入裁剪</li>
+        <li>Addressables / AssetBundles</li>
+      </ul>
+    </div>
+    <div class="glass-card accent-coral" style="border-left:2px solid var(--coral);">
+      <span class="badge coral" style="margin-bottom:10px;">运行时</span>
+      <h3>动态降级</h3>
+      <ul style="font-size:0.82rem;color:var(--muted);padding-left:16px;">
+        <li>按温度降载</li>
+        <li>按内存释放资源</li>
+        <li>按设备档位切画质和广告策略</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="priority">
+  <span class="section-label">06 &nbsp; Implementation Priority</span>
+  <h2>对 IAA 休闲 Android 手游的<span class="accent-g">落地优先级</span></h2>
+  <p class="section-desc">这是一套更偏执行的排序。先做前 4 项，通常就能明显改善 D0 体验、广告稳定性和低端机崩溃。</p>
+  <div class="priority-stack">
+    <div class="priority-step"><div class="pnum">1</div><div><h3>接入真机性能监控</h3><p>Android 用 Perfetto、AGI、APT；Cocos 用 Native Profiler；Unity 用 Profiler + Android 真机 Profiling。先定位 CPU、GPU、内存、加载、广告 SDK 的真实瓶颈。</p></div></div>
+    <div class="priority-step"><div class="pnum">2</div><div><h3>开启帧同步</h3><p>Cocos 开 Swappy，Unity 开 optimizedFramePacing，自研引擎接 Android Frame Pacing。目标是稳定帧时间，而不是只看平均 FPS。</p></div></div>
+    <div class="priority-step"><div class="pnum">3</div><div><h3>建立机型性能档位</h3><p>按 SoC、RAM、GPU、系统版本、帧率、温度和崩溃情况，把设备分成高端、中端、低端，分别配置 FPS、分辨率、纹理、特效和广告预加载。</p></div></div>
+    <div class="priority-step"><div class="pnum">4</div><div><h3>低端机优先防崩溃</h3><p>广告播放前释放非当前关卡资源，控制常驻纹理，减少大对象分配，避免 OOM、LMK、广告黑屏和奖励丢失。</p></div></div>
+    <div class="priority-step"><div class="pnum">5</div><div><h3>降低 Draw Call 和 Overdraw</h3><p>Cocos 管节点顺序和合批条件；Unity 做图集、URP、少透明叠加、少 Camera、少后处理。低端机尤其要控制透明 UI 和全屏特效。</p></div></div>
+    <div class="priority-step"><div class="pnum">6</div><div><h3>裁剪不用的系统</h3><p>关闭不需要的物理、传感器、高级光照、后处理、BlendShape、Read/Write、无用 ABI 和 Quality Level。</p></div></div>
+    <div class="priority-step"><div class="pnum">7</div><div><h3>包体和资源分层</h3><p>Unity 用 AAB、Asset Pack、Addressables；Cocos 结合 App Bundle、热更新和资源分包。让首包轻，首局快。</p></div></div>
+    <div class="priority-step"><div class="pnum">8</div><div><h3>按热状态动态降载</h3><p>温度上升时主动降 FPS、降粒子、降分辨率、延迟非关键加载，避免系统触发更严重的 thermal throttling。</p></div></div>
+  </div>
+</section>
+
+<section id="sources">
+  <span class="section-label">07 &nbsp; Official Source Links</span>
+  <h2>官方<span class="accent-m">资料来源</span></h2>
+  <p class="section-desc">以下链接均为本报告整理时使用的官方来源。市场数据和具体机型占比不在此报告范围；这里聚焦官方技术建议。</p>
+  <div class="grid-3">
+    <div class="glass-card accent-cyan">
+      <div class="card-icon cyan">&#9670;</div>
+      <h3>Android Developers</h3>
+      <div class="source-grid" style="margin-top:12px;">
+        <div class="source-item"><a href="https://developer.android.com/games/optimize/overview" target="_blank" rel="noopener">Android game optimization</a><span class="src-desc">官方游戏优化入口，列出 AGI、APT、ADPF、Memory Advice、Game Mode、Perfetto 等工具。</span></div>
+        <div class="source-item"><a href="https://developer.android.com/games/optimize/power" target="_blank" rel="noopener">Optimize power efficiency</a><span class="src-desc">刷新率、Swappy、Vulkan、Thermal API、Game Mode 等功耗优化建议。</span></div>
+        <div class="source-item"><a href="https://developer.android.com/games/optimize/memory-allocation" target="_blank" rel="noopener">Manage memory effectively in games</a><span class="src-desc">Android 游戏内存、LMK、Perfetto、heapprofd、bugreport 相关建议。</span></div>
+        <div class="source-item"><a href="https://developer.android.com/games/optimize/adpf/gamemode/fps-throttling" target="_blank" rel="noopener">FPS throttling</a><span class="src-desc">Game Mode 下 FPS 限制、稳定帧率和省电效果说明。</span></div>
+      </div>
+    </div>
+    <div class="glass-card accent-green">
+      <div class="card-icon green">&#9670;</div>
+      <h3>Cocos Creator</h3>
+      <div class="source-grid" style="margin-top:12px;">
+        <div class="source-item"><a href="https://docs.cocos.com/creator/3.7/manual/en/editor/publish/android/build-options-android.html" target="_blank" rel="noopener">Build Options - Android</a><span class="src-desc">Android Swappy、渲染后端、ABI、AAB 等构建选项。</span></div>
+        <div class="source-item"><a href="https://docs.cocos.com/creator/3.8/manual/en/ui-system/components/engine/ui-batch.html" target="_blank" rel="noopener">2D Renderable Batching Guidelines</a><span class="src-desc">2D 合批条件、节点树顺序、Mask/Graphics/Spine/DragonBones 等限制。</span></div>
+        <div class="source-item"><a href="https://docs.cocos.com/creator/3.8/manual/en/advanced-topics/native-profiler.html" target="_blank" rel="noopener">Native Performance Profiler</a><span class="src-desc">Native 层性能数据采集与分析入口。</span></div>
+        <div class="source-item"><a href="https://docs.cocos.com/creator/3.8/manual/en/advanced-topics/optimize-render-drawcalls.html" target="_blank" rel="noopener">Optimize Draw Calls</a><span class="src-desc">Cocos 官方降低 Draw Call 的综合指南。</span></div>
+      </div>
+    </div>
+    <div class="glass-card accent-magenta">
+      <div class="card-icon magenta">&#9670;</div>
+      <h3>Unity</h3>
+      <div class="source-grid" style="margin-top:12px;">
+        <div class="source-item"><a href="https://docs.unity3d.com/Manual/android-optimization.html" target="_blank" rel="noopener">Android optimization guidelines</a><span class="src-desc">Unity 官方 Android 优化总览。</span></div>
+        <div class="source-item"><a href="https://docs.unity3d.com/Manual/class-TextureImporter.html" target="_blank" rel="noopener">Texture Importer</a><span class="src-desc">纹理导入设置与压缩方案官方说明。</span></div>
+        <div class="source-item"><a href="https://docs.unity3d.com/Manual/urp/renderer-features.html" target="_blank" rel="noopener">URP Renderer Features</a><span class="src-desc">URP 渲染功能、Pass 控制与裁剪指南。</span></div>
+        <div class="source-item"><a href="https://docs.unity3d.com/Manual/android-split-apk.html" target="_blank" rel="noopener">Split APK by architecture</a><span class="src-desc">Android 包体优化，包括架构拆分、二进制拆分、压缩、ProGuard。</span></div>
+        <div class="source-item"><a href="https://unity.com/blog/games/optimize-your-mobile-game-performance-expert-tips-on-graphics-and-assets" target="_blank" rel="noopener">Optimize mobile game: graphics and assets</a><span class="src-desc">Unity 官方移动游戏资源、项目设置、图形和 GPU 优化建议。</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">Reasonix 生成文件：Android游戏底层优化官方建议_Reasonix_20260602.html · 原始内容来源：Codex 2026-06-02</div>
+</section>
+
+<footer class="site-footer">
+  <p class="footer-links">
+    <a href="index.html">首页</a>
+    <span>·</span>
+    <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">全案报告</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html">PLTV 深度</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html">PLTV 结构化</a>
+    <span>·</span>
+    <a href="IAA游戏PLTV预测验证校准_20260615.html">PLTV 校准</a>
+  </p>
+  <p class="footer-brand"><span class="hosea-contact" tabindex="0" title="WECHAT:44848585
+EMAIL:HEHANQING@IVYMOBILE.COM" aria-label="BY IVYMOBILE HOSEA contact: WECHAT 44848585, EMAIL HEHANQING@IVYMOBILE.COM">BY IVYMOBILE HOSEA<span class="contact-popover" role="tooltip">WECHAT:44848585<br>EMAIL:HEHANQING@IVYMOBILE.COM</span></span></p>
+</footer>
+</body>
+</html>

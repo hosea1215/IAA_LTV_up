@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLTV 预测用户生命周期价值结构化分析报告 - IVYMOBILE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8faf7;
+  --paper: #ffffff;
+  --ink: #292524;
+  --muted: #78716c;
+  --muted-soft: #a8a29e;
+  --line: #e8f5e9;
+  --line-strong: #c8e6c9;
+  --ivy-50: #f6faf3;
+  --ivy-100: #e8f5e9;
+  --ivy-200: #c8e6c9;
+  --ivy-300: #a5d6a7;
+  --ivy-400: #81c784;
+  --ivy-500: #7cb342;
+  --ivy-600: #689f38;
+  --ivy-700: #558b2f;
+  --ivy-800: #33691e;
+  --warm-50: #fafaf9;
+  --warm-100: #f5f5f4;
+  --warm-200: #e7e5e4;
+  --warm-300: #d6d3d1;
+  --warm-500: #78716c;
+  --warm-700: #44403c;
+  --warm-800: #292524;
+  --sky: #4fc3f7;
+  --sky-soft: #e1f5fe;
+  --amber: #a76516;
+  --amber-soft: #fff3df;
+  --coral: #a7443e;
+  --coral-soft: #fae9e7;
+  --violet: #635099;
+  --violet-soft: #f0ecfa;
+  --shadow: 0 16px 36px rgba(36, 48, 42, 0.08);
+  --shadow-soft: 0 8px 22px rgba(36, 48, 42, 0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(248,250,247,0.98) 34%, #f8faf7 100%),
+    repeating-linear-gradient(90deg, rgba(124,179,66,0.045) 0, rgba(124,179,66,0.045) 1px, transparent 1px, transparent 72px);
+  color: var(--ink);
+  font-family: 'Outfit', 'Noto Sans SC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02','cv03','cv04','cv11';
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(124,179,66,0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,0.5), transparent 40%);
+}
+body > * { position: relative; z-index: 1; }
+a { color: var(--ivy-700); text-underline-offset: 3px; }
+a:hover { color: var(--ivy-500); }
+code, pre, .formula {
+  font-family: 'Geist Mono', 'SFMono-Regular', Consolas, monospace;
+}
+code {
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  border: 1px solid var(--ivy-100);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ivy-200); border-radius: 999px; }
+*:focus-visible { outline: 2px solid var(--ivy-500); outline-offset: 2px; border-radius: 4px; }
+
+nav, .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 64px;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.88);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.topbar { padding: 0; display: block; }
+.topbar-inner {
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+nav .logo, .brand {
+  color: var(--ivy-700);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+nav .logo { font-family: 'Geist Mono', monospace; font-size: 0.82rem; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ivy-100);
+  color: var(--ivy-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ivy-200);
+}
+.nav-links, nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+nav a, .nav-links a, .topbar a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+nav a:hover, .nav-links a:hover, .topbar a:hover { color: var(--ivy-600); }
+
+header.hero, .hero {
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.78) 70%, rgba(248,250,247,0) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px 24px 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+#hero {
+  min-height: min(760px, 76dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 78px;
+  background:
+    linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.72) 70%, rgba(248,250,247,0) 100%);
+}
+section {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 70px 0;
+}
+main { min-width: 0; }
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 80px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 34px;
+}
+.shell section { width: 100%; padding: 30px; margin-bottom: 26px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft); }
+.toc {
+  position: sticky;
+  top: 86px;
+  height: max-content;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.toc-title, .hero-panel-title {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.toc a { display: block; padding: 7px 0; color: var(--muted); text-decoration: none; font-size: 0.88rem; border-bottom: 1px solid #edf1eb; }
+.toc a:last-child { border-bottom: 0; }
+
+.section-label, .section-kicker, .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivy-700);
+  background: var(--ivy-50);
+  border: 1px solid var(--ivy-100);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.section-label::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--ivy-400);
+  opacity: 0.8;
+}
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.16; }
+h1 { font-size: clamp(2.7rem, 6vw, 5.3rem); font-weight: 800; letter-spacing: -0.04em; margin: 18px 0; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 700; letter-spacing: -0.03em; margin: 0 0 16px; }
+h3 { margin: 0 0 10px; font-weight: 700; }
+h4 { margin: 0 0 8px; font-weight: 700; }
+.accent, .accent-c, h1 .line:last-child, .hl, .hl-cyan, .success { color: var(--ivy-700) !important; }
+.accent-m, .hl-magenta, .violet { color: var(--violet) !important; }
+.accent-g { color: var(--ivy-600) !important; }
+.accent-a, .warn { color: var(--amber) !important; }
+.danger { color: var(--coral) !important; }
+.section-desc, .hero p, .hero-lead, .hero-sub, .muted, p { color: var(--muted); }
+.section-desc { font-size: 1.05rem; max-width: 720px; line-height: 1.75; margin-bottom: 36px; }
+
+.hero-badge, #hero .hero-badge, .pill, .tag, .tag-row span, .time-badge, .phase, .badge, .metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  border: 1px solid var(--ivy-200);
+  background: var(--ivy-50);
+  color: var(--ivy-700);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.badge.cyan, .badge.green, .tag, .tag-sky { background: var(--ivy-50); color: var(--ivy-700); border-color: var(--ivy-200); }
+.badge.magenta, .phase.violet, .tag-violet { background: var(--violet-soft); color: var(--violet); border-color: #d8d0ef; }
+.badge.amber, .tag-amber, .phase.amber { background: var(--amber-soft); color: var(--amber); border-color: #f2d8af; }
+.badge.coral, .phase.coral { background: var(--coral-soft); color: var(--coral); border-color: #efc6c2; }
+.badge.blue, .phase.blue { background: var(--sky-soft); color: #286b8f; border-color: #c6e5f2; }
+
+.grid-2, .grid-3, .grid-4, .metric-grid, .hero-stats, .stat-row, .summary-grid, .audit-grid, .method-grid, .metrics-grid, .team-grid, .ref-grid, .source-grid, .signal-grid, .principle-grid, .vs-grid, .comp-grid, .hero-grid {
+  display: grid;
+  gap: 20px;
+}
+.grid-2, .compare-grid, .vs-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3, .metric-grid, .method-grid, .signal-grid, .comp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4, .hero-stats, .stat-row, .metrics-grid, .hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .quote-box, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item, .flow-node {
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+}
+.glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 24px; }
+.glass-card:hover, .metric-tile:hover, .source-item:hover, .deep-link-card:hover, .comp-card:hover, .team-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ivy-200) !important;
+  box-shadow: 0 14px 34px rgba(85,139,47,0.12);
+}
+.accent-cyan, .accent-green, .natural, .social { border-left: 3px solid var(--ivy-500) !important; }
+.accent-magenta, .video, .reward { border-left: 3px solid var(--violet) !important; }
+.accent-amber, .feed { border-left: 3px solid var(--amber) !important; }
+.accent-coral, .ads, .preinstall { border-left: 3px solid var(--coral) !important; }
+
+.card-icon, .channel-icon, .comp-icon, .signal-num, .pnum, .audit-index, .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-weight: 800;
+  background: var(--ivy-50) !important;
+  color: var(--ivy-700) !important;
+  border: 1px solid var(--ivy-100);
+}
+.card-icon.magenta, .channel-icon.magenta, .comp-icon.magenta { background: var(--violet-soft) !important; color: var(--violet) !important; border-color: #d8d0ef; }
+.card-icon.amber, .channel-icon.amber, .comp-icon.amber { background: var(--amber-soft) !important; color: var(--amber) !important; border-color: #f2d8af; }
+.card-icon.coral, .channel-icon.coral, .comp-icon.coral { background: var(--coral-soft) !important; color: var(--coral) !important; border-color: #efc6c2; }
+.card-icon.cyan, .card-icon.green, .channel-icon.cyan, .channel-icon.green { background: var(--ivy-50) !important; color: var(--ivy-700) !important; }
+
+.metric-value, .stat-num, .hero-stat .stat-num, .val, .num, .value {
+  color: var(--ivy-700) !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.metric-value, .stat-num { font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.05; }
+.metric-label, .stat-label, .lbl, .signal span, .src-desc, .comp-subtitle, .channel-subtitle {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.glow-cyan, .glow-green { color: var(--ivy-700) !important; text-shadow: none !important; }
+.glow-magenta { color: var(--violet) !important; text-shadow: none !important; }
+.glow-coral { color: var(--coral) !important; text-shadow: none !important; }
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead, th { background: var(--ivy-50) !important; }
+th {
+  text-align: left;
+  padding: 14px 16px;
+  color: var(--ivy-700) !important;
+  border-bottom: 1px solid var(--ivy-100) !important;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #edf1eb !important;
+  color: var(--muted) !important;
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: 0 !important; }
+tbody tr:hover td { background: var(--warm-50) !important; }
+
+.flow-row, .flow, .priority-stack, .pill-row, .metric-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.flow-step {
+  flex: 1 1 180px;
+  min-width: 180px;
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-soft);
+}
+.step-num, .fn-label, .formula-label, .insight-label {
+  color: var(--ivy-700) !important;
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.step-title, .fn-title, .channel-title, .comp-title { color: var(--ink); font-weight: 800; }
+.step-note { color: var(--muted) !important; font-size: 0.82rem; }
+.flow-arrow { color: var(--ivy-300); align-self: center; font-weight: 800; }
+
+.quote-box {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  border: 0 !important;
+  border-left: 3px solid var(--ivy-500) !important;
+  background: var(--ivy-50) !important;
+  color: var(--warm-700) !important;
+  box-shadow: none;
+  line-height: 1.75;
+}
+.chart-box canvas { max-width: 100%; }
+.chart-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.deep-link-card, .back-link {
+  display: block;
+  background: var(--paper) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 18px 20px;
+  color: var(--ink) !important;
+  text-decoration: none !important;
+  box-shadow: var(--shadow-soft);
+}
+.deep-link-inner { display: flex; align-items: center; gap: 16px; }
+.deep-link-title { display: block; color: var(--ivy-700) !important; font-weight: 800; margin-bottom: 4px; }
+.deep-link-sub { color: var(--muted); font-size: 0.86rem; }
+.deep-link-arrow { margin-left: auto; color: var(--ivy-500); }
+.compare-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { min-width: 58px; color: var(--muted); font-size: 0.78rem; }
+.bar-track { flex: 1; height: 8px; background: var(--ivy-100) !important; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--ivy-500) !important; }
+.bar-fill.us, .dot.us { background: var(--ivy-500) !important; }
+.bar-fill.br, .dot.br { background: var(--amber) !important; }
+.bar-pct { min-width: 44px; color: var(--warm-700); font-size: 0.78rem; font-weight: 700; text-align: right; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.timeline, .checklist { display: grid; gap: 14px; }
+.timeline-item, .framework-item, .method, .signal, .rec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+.accordion-header { cursor: pointer; font-weight: 800; color: var(--ink); }
+.accordion-body { color: var(--muted); margin-top: 10px; }
+.formula-box, .formula { background: var(--ivy-50) !important; color: var(--warm-700) !important; border-color: var(--ivy-100) !important; }
+.shimmer-text { color: var(--ivy-700) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ivy-500); display: inline-block; }
+.scroll-hint { color: var(--muted-soft); font-size: 0.78rem; margin-top: 18px; }
+.animate-in, .reveal { opacity: 1 !important; transform: none !important; }
+footer, .footer {
+  margin-top: 40px;
+  padding: 36px 24px !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted);
+  text-align: center;
+  background: rgba(255,255,255,0.7);
+}
+footer p, .footer p, .footnote, .footer-note { color: var(--muted) !important; }
+
+body.ivy-redirect {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  text-align: center;
+  padding: 24px;
+}
+body.ivy-redirect p {
+  max-width: 520px;
+  margin: 0;
+  padding: 28px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+body.ivy-redirect a { font-weight: 800; color: var(--ivy-700); }
+
+@media (max-width: 980px) {
+  .shell, .hero-inner { grid-template-columns: 1fr; }
+  .toc { position: relative; top: 0; }
+  .grid-3, .grid-4, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .comp-grid, .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  nav, .topbar-inner { padding: 0 16px; min-height: 58px; }
+  nav .nav-links, .nav-links { display: none; }
+  section { width: min(100% - 32px, 1180px); padding: 48px 0; }
+  #hero { min-height: auto; padding-top: 54px; padding-bottom: 42px; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.4rem); }
+  h2 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  .grid-2, .grid-3, .grid-4, .compare-grid, .chart-row, .hero-stats, .stat-row, .metric-grid, .metrics-grid, .source-grid, .summary-grid, .audit-grid, .team-grid, .ref-grid, .method-grid, .signal-grid, .comp-grid, .hero-grid { grid-template-columns: 1fr; }
+  .glass-card, .metric-tile, .stat-box, .chart-box, .compare-col, .phase-card, .hero-panel, .signal-card, .audit-card, .team-card, .summary-card, .method-card, .metric-card, .ref-card, .priority-step, .formula-box, .callout, .source-item, .insight-callout, .pitfall-card, .solution-card, .channel-detail, .comp-card, .vs-card, .accordion-item { padding: 18px; }
+  .deep-link-inner { align-items: flex-start; }
+}
+
+.site-footer {
+  margin-top: 44px !important;
+  padding: 32px 24px !important;
+  border-top: 1px solid var(--line, #e8f5e9) !important;
+  background: rgba(255,255,255,0.76) !important;
+  color: var(--muted, #78716c) !important;
+  text-align: center !important;
+}
+.site-footer p { margin: 0; color: var(--muted, #78716c) !important; }
+.site-footer p + p { margin-top: 8px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+.footer-links a {
+  color: var(--ivy-700, #558b2f) !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.footer-links a:hover { color: var(--ivy-500, #7cb342) !important; }
+.footer-brand { font-size: 0.78rem; letter-spacing: 0.04em; }
+.hosea-contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivy-700, #558b2f);
+  font-weight: 800;
+  cursor: help;
+  outline: none;
+}
+.contact-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 6px);
+  min-width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--ivy-200, #c8e6c9);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(36,48,42,0.14);
+  color: var(--warm-700, #44403c);
+  font-family: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  z-index: 100;
+}
+.contact-popover::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-width: 7px 7px 0 7px;
+  border-style: solid;
+  border-color: #fff transparent transparent transparent;
+}
+.hosea-contact:hover .contact-popover,
+.hosea-contact:focus .contact-popover,
+.hosea-contact:focus-visible .contact-popover,
+.footer-brand:hover .contact-popover,
+.footer-brand:focus-within .contact-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+body.ivy-redirect { align-content: center; }
+body.ivy-redirect .site-footer {
+  width: min(520px, calc(100vw - 48px));
+  margin: 18px auto 0 !important;
+  border: 1px solid var(--line, #e8f5e9) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft, 0 8px 22px rgba(36,48,42,0.05));
+}
+@media (max-width: 720px) {
+  .site-footer { padding: 26px 16px !important; }
+  .footer-links { gap: 8px; font-size: 0.8rem; }
+  .contact-popover { min-width: 230px; white-space: normal; }
+}
+
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark">P</span><span>IVYMOBILE PLTV Report</span></div>
+    <div class="nav-links">
+      <a href="#summary">摘要</a>
+      <a href="#audit">诊断</a>
+      <a href="#data">数据</a>
+      <a href="#models">算法</a>
+      <a href="#ops">落地</a>
+      <a href="#refs">资料</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">Structured Analysis · 2026-06-15</span>
+      <h1>PLTV：预测用户生命周期价值结构化分析报告</h1>
+      <p>这份报告将原始问答文案整理为可执行的方法论：先校正不严谨的表达，再给出 IAA 产品在数据采集、模型预测、180 天 ROAS 推导与工程落地上的完整方案。</p>
+      <div class="tag-row">
+        <span class="tag">IAA 产品</span>
+        <span class="tag blue">ILRD</span>
+        <span class="tag amber">D0-D30 预测</span>
+        <span class="tag violet">D180 ROAS</span>
+        <span class="tag coral">模型风控</span>
+      </div>
+    </div>
+    <aside class="hero-panel">
+      <div class="hero-panel-title">报告给出的核心判断</div>
+      <div class="signal-list">
+        <div class="signal"><div class="signal-num">01</div><div><strong>PLTV 是决策系统，不只是模型分数</strong><span>它连接买量、变现、留存和数据工程。</span></div></div>
+        <div class="signal"><div class="signal-num">02</div><div><strong>D30 适合机器学习，D180 更适合分段推导</strong><span>远期预测要叠加 cohort 乘数与风险折损。</span></div></div>
+        <div class="signal"><div class="signal-num">03</div><div><strong>高压变现必须实验验证</strong><span>不能只凭低 PLTV 标签直接提高广告压强。</span></div></div>
+      </div>
+    </aside>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <a href="#summary">1. 执行摘要</a>
+    <a href="#audit">2. 原文问题诊断</a>
+    <a href="#framework">3. PLTV 基础框架</a>
+    <a href="#data">4. 数据采集清单</a>
+    <a href="#models">5. 算法与公式体系</a>
+    <a href="#ops">6. 工程落地方案</a>
+    <a href="#recommendations">7. 优化建议清单</a>
+    <a href="#glossary">8. 术语与公司</a>
+    <a href="#refs">9. 官方资料</a>
+  </aside>
+
+  <main>
+    <section id="summary">
+      <div class="section-kicker">Executive Summary</div>
+      <h2>PLTV 的价值在于提前把“用户价值”变成可执行的买量与变现动作</h2>
+      <p>原文已经覆盖了 IAA 产品 PLTV 的核心方向：用早期行为、广告收益和归因数据预测未来 LTV，再服务 tROAS 买量、动态广告压强和长线 ROAS 目标。需要补强的是口径一致性、数据治理、模型验证、实验因果和 180 天长线推导边界。</p>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <strong>最重要的底层数据是 ILRD</strong>
+          <p>必须把每一次广告展示收益、广告格式、广告位、触发场景、填充网络与用户 ID 绑定，否则用户级 PLTV 没有可靠标签。</p>
+        </div>
+        <div class="summary-card">
+          <strong>预测目标建议拆成两段</strong>
+          <p>D0-D30 用机器学习预测用户级残余收益；D30-D180 用分层 cohort 乘数、自然量补贴和风险折损推导。</p>
+        </div>
+        <div class="summary-card">
+          <strong>低 PLTV 不等于无限高压变现</strong>
+          <p>广告频控、体验损伤、商店评价、平台政策、长期 eCPM 反噬都需要通过 holdout 与 A/B test 验证。</p>
+        </div>
+        <div class="summary-card">
+          <strong>可信 PLTV 依赖持续监控</strong>
+          <p>模型上线后要持续跟踪 WAPE、MAPE、校准曲线、分渠道误差和概念漂移，并设置熔断降级策略。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="audit">
+      <div class="section-kicker">Content Audit</div>
+      <h2>原文方向正确，但六类表述需要降风险和补口径</h2>
+      <p class="muted">以下诊断不是否定原文，而是把“策略性表达”校正成团队可以执行、可验证、可复盘的工作说明。</p>
+      <div class="audit-grid">
+        <div class="audit-card"><div class="audit-index">1</div><div><strong>过度绝对化</strong><p>“在线时长与 PLTV 绝对正相关”“D30 置信度 90%”需要改为强相关假设，并声明受流量来源、广告压强、版本、eCPM 与样本结构影响。</p></div></div>
+        <div class="audit-card"><div class="audit-index">2</div><div><strong>高压变现边界不足</strong><p>低 PLTV 用户可以提高回收效率，但必须加频控、冷却、退出率阈值和用户体验监测，避免短期收入换长期口碑损失。</p></div></div>
+        <div class="audit-card"><div class="audit-index">3</div><div><strong>标签口径混淆</strong><p>D0 收益如果作为特征，训练目标应改为 D1-D30 残余收益，最终 PLTV = D0 已知收益 + 模型预测残余收益。</p></div></div>
+        <div class="audit-card"><div class="audit-index">4</div><div><strong>公式粒度不清</strong><p><code>R(t) × ARPDAU(t)</code> 必须是同一 cohort、同一国家/渠道/版本口径下的第 t 天指标，不能混用全站自然日均值。</p></div></div>
+        <div class="audit-card"><div class="audit-index">5</div><div><strong>180 天乘数过粗</strong><p>D30-D180 乘数应按国家、渠道、素材、版本、广告位组合或至少按关键分层校准，不宜写死为单个全局常量。</p></div></div>
+        <div class="audit-card"><div class="audit-index">6</div><div><strong>官方资料需更新</strong><p>MAX、AdMob、Firebase、AppsFlyer 等链接应指向官方当前文档，报告底部已整理为可直接转给研发和数据团队的资料区。</p></div></div>
+      </div>
+    </section>
+
+    <section id="framework">
+      <div class="section-kicker">PLTV Framework</div>
+      <h2>IAA 产品的 PLTV 本质是“留存概率 × 广告机会 × 单次展示价值”的预测</h2>
+      <p>对 99% 收入来自广告的产品，PLTV 不应套用 IAP 的大 R 模型。它更像一个广告收益机器：用户留下来多久、产生多少广告机会、每次机会能卖多少钱，三者共同决定生命周期价值。</p>
+      <div class="framework">
+        <div class="framework-item"><span class="label">Retention</span><span class="value">留存</span><p class="muted">用户是否继续回来，是未来广告展示存在的前提。</p></div>
+        <div class="framework-item"><span class="label">Engagement</span><span class="value">行为</span><p class="muted">在线时长、局数、失败次数、RV 主动观看决定广告机会。</p></div>
+        <div class="framework-item"><span class="label">Monetization</span><span class="value">单价</span><p class="muted">国家、设备、广告网络、广告格式和竞价环境决定 eCPM。</p></div>
+      </div>
+      <div class="callout method">
+        <strong>建议的预测定义：</strong>
+        对用户 <code>i</code> 在激活后 24 小时形成特征快照，预测其 <code>D1-D30</code> 或 <code>D1-D180</code> 的未来残余广告收益；最终 PLTV 等于已发生收益加预测残余收益。这样可以避免把 D0 收益同时作为输入和目标造成口径污染。
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="section-kicker">Data Collection</div>
+      <h2>数据采集要覆盖“钱、行为、来源、实验、标签”五个层面</h2>
+      <p>PLTV 模型不是只收几个行为指标就能跑。要让预测可用，需要把聚合平台收益、游戏行为、归因成本、设备隐私状态、实验配置和长期真实标签汇入同一张用户级特征表。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>数据来源</th>
+              <th>关键字段</th>
+              <th>用途</th>
+              <th>口径与治理要求</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>聚合平台 ILRD</td>
+              <td><code>revenue</code>, <code>precision</code>, <code>ad_format</code>, <code>ad_unit_id</code>, <code>network_name</code>, <code>placement</code>, <code>impression_id</code></td>
+              <td>提供真实广告收益标签、D0 变现强特征、广告格式与触发场景。</td>
+              <td>统一 USD；AdMob <code>value_micros</code> 入库前除以 1,000,000；保留 exact/estimated；按展示唯一 ID 去重。</td>
+            </tr>
+            <tr>
+              <td>用户行为事件</td>
+              <td><code>session_count</code>, <code>playtime</code>, <code>ttv_seconds</code>, <code>game_over_count</code>, <code>max_score</code>, <code>rv_attempt</code>, <code>ad_close_time</code></td>
+              <td>解释留存、粘性、广告容忍度和未来展示机会。</td>
+              <td>统一激活后绝对时间窗口；区分前台时长和挂机时长；异常时长、异常点击需清洗。</td>
+            </tr>
+            <tr>
+              <td>归因与成本</td>
+              <td><code>media_source</code>, <code>campaign_id</code>, <code>adset_id</code>, <code>creative_id</code>, <code>paid_cpi</code>, <code>install_type</code></td>
+              <td>按渠道、素材、自然量和买量成本拆解 ROAS，支持 tROAS 回传。</td>
+              <td>Paid 与 Organic 要分开入模；素材变更需保留版本；成本数据有延迟时要标记成熟度。</td>
+            </tr>
+            <tr>
+              <td>设备与隐私</td>
+              <td><code>country</code>, <code>os</code>, <code>device_model</code>, <code>network_type</code>, <code>att_status</code>, <code>consent_status</code>, <code>idfa_gaid_available</code></td>
+              <td>解释 eCPM 基因、广告可售卖性、数据可观测性和隐私导致的估算噪声。</td>
+              <td>GDPR/CCPA/ATT 状态必须入模；没有可用广告 ID 的样本需要单独分层回测。</td>
+            </tr>
+            <tr>
+              <td>实验与版本</td>
+              <td><code>app_version</code>, <code>ab_group</code>, <code>ad_policy_version</code>, <code>waterfall_version</code>, <code>difficulty_version</code></td>
+              <td>区分“用户质量高”与“策略组提高了短期收益”。</td>
+              <td>广告压强、底价、FTUE、难度变化都要入模；重大变更需触发重训或分层校准。</td>
+            </tr>
+            <tr>
+              <td>目标标签</td>
+              <td><code>future_ad_revenue_d7</code>, <code>future_ad_revenue_d30</code>, <code>cumulative_revenue_d180</code>, <code>retained_d30</code></td>
+              <td>训练和回测模型，判断预测值是否可用于预算与策略。</td>
+              <td>明确预测累计收益还是残余收益；标签成熟前不得混入训练；按 cohort 追踪冻结口径。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="section-kicker">Models And Formulas</div>
+      <h2>算法应按产品阶段和预测跨度分层，而不是一个公式算到底</h2>
+      <p>冷启动期先用 cohort 曲线算大盘账；成长期用线性或树模型形成用户分层；成熟期用 D30 用户级预测服务买量，再用长线乘数推导 D180 目标。</p>
+      <div class="method-grid">
+        <div class="method-card">
+          <header><strong>冷启动：cohort 留存积分</strong><span class="phase">S1</span></header>
+          <p>适合没有足够用户级标签时，按国家/渠道/版本计算大盘 PLTV。</p>
+          <div class="formula">PLTV_N = Σ[t=0..N] R_cohort(t) × ARPDAU_cohort(t)<small>R(t) 是 cohort 第 t 天留存率，ARPDAU(t) 是同一 cohort 第 t 天活跃用户广告收入。</small></div>
+        </div>
+        <div class="method-card">
+          <header><strong>成长期：可解释线性模型</strong><span class="phase blue">S2</span></header>
+          <p>适合快速上线用户分层，用于广告压强实验的初始规则。</p>
+          <div class="formula">Future_PLTV_i = β0 + β1·Playtime_i + β2·RV_i + β3·Geo_i + β4·AdPressure_i + ε<small>建议预测未来残余收益，而不是包含已发生 D0 收益的累计值。</small></div>
+        </div>
+        <div class="method-card">
+          <header><strong>成熟期：梯度提升树</strong><span class="phase amber">S3</span></header>
+          <p>适合表格特征丰富、非线性关系明显、需要用户级金额回传时。</p>
+          <div class="formula">ŷ_i = Σ[k=1..K] f_k(x_i)<small>可使用 XGBoost / LightGBM，并对收益做 log transform、Tweedie 或 Quantile 目标处理长尾。</small></div>
+        </div>
+        <div class="method-card">
+          <header><strong>长线：D30 到 D180 分层乘数</strong><span class="phase coral">S4</span></header>
+          <p>适合管理层长期 ROAS 目标，不建议直接用 D0 特征硬预测半年。</p>
+          <div class="formula">PLTV_D180 = PLTV_D30 × M(segment) × RiskDiscount<small>M 应按国家、渠道、素材、版本、广告位、自然量占比分层校准。</small></div>
+        </div>
+      </div>
+
+      <h3>补充建模方法</h3>
+      <div class="metrics-grid">
+        <div class="metric-card"><strong>两阶段模型</strong><p>先预测用户未来是否活跃，再预测活跃日收益：<code>P(active) × expected revenue</code>。适合大量低值或零收益用户。</p></div>
+        <div class="metric-card"><strong>Survival / Hazard 模型</strong><p>预测用户在不同生命周期天数流失的风险，适合和广告展示机会模型拼接。</p></div>
+        <div class="metric-card"><strong>Tweedie / Gamma 回归</strong><p>处理广告收益非负、右偏、长尾的分布特征，比普通 MSE 更稳。</p></div>
+        <div class="metric-card"><strong>Quantile 回归</strong><p>输出 P50/P75/P90 等预测区间，帮助买量团队按风险偏好设定出价。</p></div>
+      </div>
+    </section>
+
+    <section id="ops">
+      <div class="section-kicker">Implementation</div>
+      <h2>工程落地重点是“数据链路、特征表、训练节奏、监控熔断”</h2>
+      <p>PLTV 上线后会影响预算和用户体验，因此它必须像生产系统一样运行：有口径、有版本、有回测、有降级。</p>
+      <div class="flow">
+        <div class="flow-step"><strong>1. 事件采集</strong><span>客户端上报 ILRD、行为事件、版本、实验组和隐私状态。</span></div>
+        <div class="flow-step"><strong>2. 数据治理</strong><span>统一 ID、时区、币种、去重、异常值和后台对账。</span></div>
+        <div class="flow-step"><strong>3. 特征快照</strong><span>按激活后 24h / 72h 生成用户级特征宽表。</span></div>
+        <div class="flow-step"><strong>4. 模型训练</strong><span>滑动窗口训练，保留模型版本与特征版本。</span></div>
+        <div class="flow-step"><strong>5. 策略回传</strong><span>输出 PLTV、置信区间、分层标签，服务买量和变现。</span></div>
+      </div>
+
+      <div class="callout warning">
+        <strong>上线前必须保留 holdout：</strong>
+        广告压强策略不能只因模型判断“低价值”就直接全量上线。至少保留一组不接受模型策略干预的用户，用于衡量增量收益、留存损伤、广告观看疲劳和商店口碑风险。
+      </div>
+
+      <h3>模型质量监控</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>监控项</th>
+              <th>建议指标</th>
+              <th>触发动作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>预测误差</td>
+              <td>WAPE、MAPE、MAE、RMSE；按国家/渠道/素材分层查看。</td>
+              <td>连续异常时停止高风险回传，退回 cohort 均值或上一稳定模型。</td>
+            </tr>
+            <tr>
+              <td>校准质量</td>
+              <td>预测分位桶 vs 实际收益、P50/P90 区间覆盖率。</td>
+              <td>重新校准输出金额，避免整体高估导致过度出价。</td>
+            </tr>
+            <tr>
+              <td>数据完整性</td>
+              <td>ILRD 上报损耗率、MAX/AdMob 后台对账差异、延迟标签成熟率。</td>
+              <td>超过阈值时暂停训练数据进入主模型，排查 SDK 或服务端链路。</td>
+            </tr>
+            <tr>
+              <td>概念漂移</td>
+              <td>特征分布漂移、eCPM 大盘变化、素材结构变化、版本覆盖率。</td>
+              <td>触发事件驱动重训或按新版本/新素材建立独立分层模型。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="recommendations">
+      <div class="section-kicker">Action Plan</div>
+      <h2>团队行动项应按职责拆分，避免 PLTV 停在“数据概念”层</h2>
+      <div class="team-grid">
+        <div class="team-card"><header><strong>产品团队</strong><span class="phase">P</span></header><p>定义核心循环事件、TTV、失败/复活/退出场景，设计广告压强实验和用户体验保护阈值。</p></div>
+        <div class="team-card"><header><strong>变现团队</strong><span class="phase amber">M</span></header><p>维护广告位、placement、ad policy version、waterfall/bidding 版本，监控 eCPM 与填充异常。</p></div>
+        <div class="team-card"><header><strong>增长团队</strong><span class="phase blue">G</span></header><p>按国家、渠道、素材读取预测 ROAS 和真实 ROAS 差异，设置 tROAS 回传与预算熔断规则。</p></div>
+        <div class="team-card"><header><strong>数据团队</strong><span class="phase violet">D</span></header><p>建设用户级特征表、标签表、回测仪表盘、模型版本管理和 D30-D180 分层乘数。</p></div>
+        <div class="team-card"><header><strong>研发团队</strong><span class="phase coral">E</span></header><p>保证 MAX/AdMob 收益回调实时上报，统一 user_id/device_id，处理去重、重试、断网补发和隐私同意。</p></div>
+        <div class="team-card"><header><strong>管理团队</strong><span class="phase">L</span></header><p>明确目标是 Paid ROAS 还是 Blended ROAS，确认 D180 风险折损、自然量补贴和预算容忍度。</p></div>
+      </div>
+      <ul class="checklist">
+        <li>第一周：梳理事件字典与广告收益字段，补齐 user_id、placement、ad_format、precision、experiment_group。</li>
+        <li>第二周：建立 D0/D3 特征快照表和 D7/D30 标签表，跑通 MAX/AdMob 后台对账。</li>
+        <li>第三周：上线 baseline cohort 模型与可解释线性模型，先只用于观察，不直接改出价。</li>
+        <li>第四周：启动 holdout 实验，验证 PLTV 分层对广告压强、留存、收益和 ROAS 的真实增量。</li>
+      </ul>
+    </section>
+
+    <section id="glossary">
+      <div class="section-kicker">Glossary</div>
+      <h2>关键名词、算法与平台公司速查</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>类别</th>
+              <th>名词</th>
+              <th>解释</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>指标</td><td>PLTV / LTV / ROAS / tROAS / CPI / eCPI / ARPDAU</td><td>分别对应预测生命周期价值、真实生命周期价值、广告支出回报、目标回报竞价、安装成本、有效安装成本、日活平均收益。</td></tr>
+            <tr><td>广告数据</td><td>ILRD / eCPM / Waterfall / Bidding / Placement</td><td>分别表示展示级收益、千次展示收益、瀑布流、实时竞价、广告触发场景。</td></tr>
+            <tr><td>用户体验</td><td>FTUE / TTV / Cohort / Organic / Paid</td><td>分别表示首秀体验、首次价值感知耗时、同期群、自然量、买量。</td></tr>
+            <tr><td>模型工程</td><td>XGBoost / LightGBM / Label / Features / MLOps / WAPE / Calibration</td><td>分别对应树模型、梯度提升框架、训练标签、特征、机器学习工程化、加权绝对百分比误差、预测校准。</td></tr>
+            <tr><td>广告聚合</td><td>AppLovin MAX / Google AdMob / Unity LevelPlay</td><td>负责聚合广告需求、竞价填充、输出收益数据。</td></tr>
+            <tr><td>归因平台</td><td>AppsFlyer / Adjust</td><td>负责归因渠道、关联成本与收入、计算渠道 ROAS。</td></tr>
+            <tr><td>数据基建</td><td>Firebase / BigQuery / Google Cloud Vertex AI</td><td>负责行为采集、数据导出、数仓分析和模型训练部署。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="refs">
+      <div class="section-kicker">Official References</div>
+      <h2>官方介绍与技术文档</h2>
+      <p class="muted">以下链接可直接转给客户端、服务端、数据分析和投放团队，用于确认字段、接入方式和技术实现。</p>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <strong>AppLovin MAX</strong>
+          <p><a href="https://developers.applovin.com/en/max/advanced-features/s2s-impression-level-api/" target="_blank" rel="noopener">S2S impression revenue API</a></p>
+          <p><a href="https://developers.applovin.com/zh/max/reporting-apis/user-level-ad-revenue-api/" target="_blank" rel="noopener">User-Level Ad Revenue API</a></p>
+          <p><a href="https://developers.applovin.com/en/max/reporting-apis/revenue-reporting-api/" target="_blank" rel="noopener">Revenue Reporting API</a></p>
+        </div>
+        <div class="ref-card">
+          <strong>Google AdMob 与 Firebase</strong>
+          <p><a href="https://developers.google.com/admob/android/impression-level-ad-revenue" target="_blank" rel="noopener">AdMob impression-level ad revenue</a></p>
+          <p><a href="https://firebase.google.com/docs/projects/bigquery-export" target="_blank" rel="noopener">Firebase BigQuery export</a></p>
+          <p><a href="https://firebase.google.com/docs/analytics/measure-ad-revenue" target="_blank" rel="noopener">Google Analytics for Firebase measure ad revenue</a></p>
+        </div>
+        <div class="ref-card">
+          <strong>MMP 与归因</strong>
+          <p><a href="https://support.appsflyer.com/hc/en-us/articles/217490046-ROI360-guide-ad-revenue-attribution" target="_blank" rel="noopener">AppsFlyer ROI360 ad revenue attribution</a></p>
+          <p><a href="https://help.adjust.com/en/article/ad-revenue-reporting" target="_blank" rel="noopener">Adjust ad revenue reporting</a></p>
+        </div>
+        <div class="ref-card">
+          <strong>建模与云端架构</strong>
+          <p><a href="https://xgboost.readthedocs.io/" target="_blank" rel="noopener">XGBoost documentation</a></p>
+          <p><a href="https://cloud.google.com/architecture/predicting-customer-lifetime-value-with-vertex-ai" target="_blank" rel="noopener">Google Cloud CLV prediction architecture</a></p>
+        </div>
+      </div>
+      <p class="footnote">来源材料：本地文档 <code>MD/PLTV：预测用户生命周期价值.md</code>；报告生成日期：2026-06-15；报告未引入未经验证的行业硬数值作为结论，示例数值仅用于说明计算口径。</p>
+    </section>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <p class="footer-links">
+    <a href="index.html">首页</a>
+    <span>·</span>
+    <a href="休闲手游留存提升全案策略_Reasonix_20260602.html">全案报告</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_Reasonix_20260612.html">PLTV 深度</a>
+    <span>·</span>
+    <a href="PLTV预测用户生命周期价值_结构化分析报告_20260615.html">PLTV 结构化</a>
+    <span>·</span>
+    <a href="IAA游戏PLTV预测验证校准_20260615.html">PLTV 校准</a>
+  </p>
+  <p class="footer-brand"><span class="hosea-contact" tabindex="0" title="WECHAT:44848585
+EMAIL:HEHANQING@IVYMOBILE.COM" aria-label="BY IVYMOBILE HOSEA contact: WECHAT 44848585, EMAIL HEHANQING@IVYMOBILE.COM">BY IVYMOBILE HOSEA<span class="contact-popover" role="tooltip">WECHAT:44848585<br>EMAIL:HEHANQING@IVYMOBILE.COM</span></span></p>
+</footer>
+</body>
+</html>
